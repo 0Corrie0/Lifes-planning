@@ -15,7 +15,7 @@
 <link rel="icon" href="./favicon-32.png" sizes="32x32">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Jost:wght@300;400;500&family=Lora:ital,wght@0,400;0,500;1,400&family=Fraunces:ital,opsz,wght@0,9..144,300..500;1,9..144,300&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 /* ─────────────────────────────────────────────────────────
    Life's Planning — dusk palette
@@ -30,6 +30,8 @@
   --sage:#93A98A; --sage-soft:rgba(147,169,138,.14);
   --ember:#D2695A; --ember-soft:rgba(210,105,90,.14);
   --display:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+  --quote-style:italic;
+  --display-scale:1;
   --ui:"Jost",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   --r:18px; --r-s:12px;
   --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
@@ -69,8 +71,8 @@ h1,h2,h3{margin:0;font-weight:400}
   text-transform:uppercase;color:var(--faint);margin-bottom:8px;padding:4px 0}
 .back svg{width:13px;height:13px;stroke:currentColor}
 .eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--faint);font-weight:400}
-.top h1{font-family:var(--display);font-size:31px;line-height:1.1;letter-spacing:.005em;margin-top:5px}
-.top h1 em{font-style:italic;color:var(--sun)}
+.top h1{font-family:var(--display);font-size:calc(31px * var(--display-scale));line-height:1.1;letter-spacing:.005em;margin-top:5px}
+.top h1 em{font-style:var(--quote-style);color:var(--sun)}
 .top-acts{display:flex;gap:8px;flex:0 0 auto;padding-bottom:4px}
 .icon-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);
   display:grid;place-items:center;background:rgba(237,231,218,.03);transition:.2s}
@@ -156,10 +158,10 @@ h1,h2,h3{margin:0;font-weight:400}
 .enso .ring{fill:none;stroke:var(--sun);stroke-width:5;stroke-linecap:round;
   transition:stroke-dashoffset 1.1s cubic-bezier(.25,.8,.3,1)}
 .enso-mid{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
-.enso-mid b{display:block;font-family:var(--display);font-size:29px;font-weight:400;line-height:1}
+.enso-mid b{display:block;font-family:var(--display);font-size:calc(29px * var(--display-scale));font-weight:400;line-height:1}
 .enso-mid small{font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
 .enso-say{flex:1;min-width:0}
-.enso-say p{margin:0;font-family:var(--display);font-size:19px;line-height:1.34;font-style:italic;
+.enso-say p{margin:0;font-family:var(--display);font-size:19px;line-height:1.34;font-style:var(--quote-style);
   color:rgba(237,231,218,.86)}
 .enso-say .who{margin-top:9px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
 
@@ -181,7 +183,7 @@ h1,h2,h3{margin:0;font-weight:400}
 
 /* ── countdown block ───────────────────────────────────── */
 .count{display:flex;align-items:baseline;gap:9px}
-.count b{font-family:var(--display);font-size:44px;font-weight:300;line-height:.9;
+.count b{font-family:var(--display);font-size:calc(44px * var(--display-scale));font-weight:300;line-height:.9;
   letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .count span{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
 .card.feature{padding:19px}
@@ -214,7 +216,7 @@ h1,h2,h3{margin:0;font-weight:400}
 .grab{width:38px;height:4px;border-radius:99px;background:var(--line-2);margin:11px auto 4px;flex:0 0 auto}
 .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;
   padding:12px 0 6px;position:sticky;top:0;background:linear-gradient(180deg,#182119 72%,transparent);z-index:2}
-.sheet-head h2{font-family:var(--display);font-size:25px}
+.sheet-head h2{font-family:var(--display);font-size:calc(25px * var(--display-scale))}
 .sheet-x{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
 
 /* ── form ──────────────────────────────────────────────── */
@@ -248,7 +250,7 @@ h1,h2,h3{margin:0;font-weight:400}
 
 /* ── calendar ──────────────────────────────────────────── */
 .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.cal-head h3{font-family:var(--display);font-size:22px}
+.cal-head h3{font-family:var(--display);font-size:calc(22px * var(--display-scale))}
 .cal-nav{display:flex;gap:6px}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
 .cal-dow{text-align:center;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;
@@ -272,9 +274,9 @@ h1,h2,h3{margin:0;font-weight:400}
 .breath-core{width:34%;aspect-ratio:1;border-radius:50%;
   background:radial-gradient(circle at 42% 36%,#F0C271,#C98F31);
   box-shadow:0 0 44px rgba(232,178,75,.34);transition:transform 1s ease-in-out}
-.breath-word{font-family:var(--display);font-size:27px;letter-spacing:.03em;min-height:1.3em}
+.breath-word{font-family:var(--display);font-size:calc(27px * var(--display-scale));letter-spacing:.03em;min-height:1.3em}
 .breath-sub{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);margin-top:8px}
-.still{font-family:var(--display);font-style:italic;font-size:20px;line-height:1.45;
+.still{font-family:var(--display);font-style:var(--quote-style);font-size:20px;line-height:1.45;
   color:rgba(237,231,218,.8);max-width:23em;margin:0 auto}
 
 /* ── misc ──────────────────────────────────────────────── */
@@ -290,8 +292,12 @@ h1,h2,h3{margin:0;font-weight:400}
 .add-inline button{padding:0 17px;border:1px solid var(--line-2);border-radius:var(--r-s);color:var(--sun);font-size:19px}
 .bar{height:5px;border-radius:99px;background:rgba(237,231,218,.09);overflow:hidden;margin-top:10px}
 .bar i{display:block;height:100%;border-radius:99px;background:var(--sage);transition:width .7s}
-.draw-text{font-family:var(--display);font-size:26px;line-height:1.28;margin:8px 0 4px;
+.draw-text{font-family:var(--display);font-size:calc(26px * var(--display-scale));line-height:1.28;margin:8px 0 4px;
   font-weight:400;letter-spacing:.005em}
+.price{color:var(--sage);letter-spacing:2px;font-size:15px;vertical-align:1px}
+.ig{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex:0 0 auto}
+.ig svg{width:17px;height:17px;stroke:var(--dim)}
+.ig:active{transform:scale(.92)}
 .stars{color:var(--sun);font-size:12px;letter-spacing:.06em;vertical-align:2px}
 input[type=range]{-webkit-appearance:none;appearance:none;height:4px;border-radius:99px;
   background:rgba(237,231,218,.14);outline:none}
@@ -386,7 +392,7 @@ const Safe = (()=>{ let mem={};
 })();
 
 /* ── the document ───────────────────────────────────────── */
-const VERSION='2026.08.03-flat';
+const VERSION='2026.08.07';
 const KEY='lifesplanning.v1';
 const blank = ()=>({
   v:1,
@@ -394,7 +400,7 @@ const blank = ()=>({
     {id:'p1', name:'', birthday:'', accent:'sage'},
     {id:'p2', name:'', birthday:'', accent:'sun'}
   ]},
-  settings:{ updatedAt:now(), onboarded:false, lead:[90,30,14,7,1], digestAt:'08:00',
+  settings:{ updatedAt:now(), onboarded:false, font:'classic', fontScale:1, lead:[90,30,14,7,1], digestAt:'08:00',
     lastDigest:'', sync:{url:'',room:'',on:false}, intention:'', intentionDate:'' },
   items:{}
 });
@@ -716,6 +722,31 @@ function download(name, text, type='text/plain'){
 }
 
 /* ── toast ──────────────────────────────────────────────── */
+/* ── how the writing looks ──────────────────────────────── */
+const FONTS=[
+ ['classic','Classic','"Cormorant Garamond",Georgia,serif','italic',1,
+  'High-contrast serif with a long, elegant italic. The original.'],
+ ['book','Book','"Lora",Georgia,serif','italic',0.86,
+  'A steadier serif, made for reading on screens. Warmer, and much easier on the eye.'],
+ ['soft','Soft','"Fraunces",Georgia,serif','normal',0.88,
+  'A rounded serif with some character, but none of the thin strokes.'],
+ ['quiet','Quiet','"Jost",-apple-system,sans-serif','normal',0.84,
+  'No serif at all. Headings match the rest of the app — the plainest of these.'],
+ ['clean','Clean','"Inter",-apple-system,sans-serif','normal',0.82,
+  'A neutral sans-serif. Nothing decorative anywhere.'],
+ ['system','Your phone\u2019s own','-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif','normal',0.84,
+  'Whatever your phone uses everywhere else. Loads instantly and needs no signal.']
+];
+const fontOf = () => FONTS.find(f=>f[0]===(DB.settings.font||'classic')) || FONTS[0];
+function applyFont(){
+  const [,,stack,style,scale]=fontOf();
+  const r=document.documentElement && document.documentElement.style;
+  if(!r || !r.setProperty) return;
+  r.setProperty('--display', stack);
+  r.setProperty('--quote-style', style);
+  r.setProperty('--display-scale', String(scale * (DB.settings.fontScale||1)));
+}
+
 let toastT=null;
 function toast(msg){
   const t=$('#toast'); t.textContent=msg; t.classList.add('show');
@@ -737,6 +768,7 @@ const I = {
   back:'<path d="M15 5l-7 7 7 7"/>',
   next:'<path d="M9 5l7 7-7 7"/>',
   tick:'<path d="M4 12.5l5 5L20 6.5"/>',
+  camera:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".9" fill="currentColor"/>',
   bell:'<path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9zM10.5 20a2 2 0 0 0 3 0"/>',
   us:'<circle cx="9" cy="12" r="5.4"/><circle cx="15" cy="12" r="5.4"/>',
   dice:'<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r=".9" fill="currentColor"/><circle cx="15" cy="15" r=".9" fill="currentColor"/><circle cx="12" cy="12" r=".9" fill="currentColor"/>',
@@ -750,7 +782,7 @@ const TABS=[['today','Today',I.today],['renew','Renew',I.renew],['tasks','Tasks'
   ['dates','Dates',I.dates],['money','Money',I.money],['trips','Trips',I.trips],['us','Us',I.us]];
 let route = Safe.get('lp.route') || 'today';
 let calCursor = today();
-let taskFilter = 'all';
+let taskFilter = 'all', qWhen='', qWho='both';
 
 function go(r){
   if(route==='zen' && r!=='zen'){ stopBreath(); Sound.stop(); }
@@ -1059,8 +1091,22 @@ function viewTasks(){
     <button data-act="filter" data-f="both" aria-pressed="${f==='both'}">Ours</button></div>`;
   h+=`<div class="add-inline"><input id="quickTask" type="text" placeholder="Add a task and press enter">
     <button data-act="quick-task" aria-label="Add task">${svg(I.plus)}</button></div>
+    <div class="f-2" style="margin-top:9px;gap:9px">
+      <div><label class="mini" style="display:block;margin-bottom:5px">When</label>
+        <div class="seg"><button data-act="qt-when" data-w="" aria-pressed="${qWhen===''}">Someday</button>
+          <button data-act="qt-when" data-w="0" aria-pressed="${qWhen==='0'}">Today</button>
+          <button data-act="qt-when" data-w="1" aria-pressed="${qWhen==='1'}">Tomorrow</button>
+          <button data-act="qt-when" data-w="7" aria-pressed="${qWhen==='7'}">A week</button></div></div>
+      <div><label class="mini" style="display:block;margin-bottom:5px">Whose</label>
+        <div class="seg sage">${DB.profile.partners.map(pp=>`<button data-act="qt-who" data-w="${pp.id}"
+          aria-pressed="${qWho===pp.id}">${esc(pname(pp))}</button>`).join('')}
+          <button data-act="qt-who" data-w="both" aria-pressed="${qWho==='both'}">Both</button></div></div>
+    </div>
+    <div style="margin-top:9px"><input id="qtDate" type="date" value="${qWhen&&qWhen!=='x'?addDays(today(),+qWhen):''}"
+      style="width:100%;padding:11px 13px;background:rgba(237,231,218,.05);border:1px solid var(--line);
+      border-radius:var(--r-s);font-size:14.5px;font-weight:300"></div>
     <button class="btn quiet" data-act="open-task" data-id="new" style="margin-top:8px">
-      Add one with a date, an owner or a repeat</button>`;
+      Or open the full form — repeats, notes, warnings</button>`;
 
   if(!open.length && !done.length){
     h+=`<section class="sec"><div class="stack-empty"><p>Nothing on the list. Rare and good.</p></div></section>`;
@@ -1178,6 +1224,10 @@ function viewTrips(){
   const wishes=live('tripwish').length;
   h+=`<div class="btn-row" style="margin-top:4px">
     <button class="btn" data-act="new-trip">${svg(I.plus)} Plan a trip</button></div>
+    <article class="card tap" style="margin-top:10px" data-act="go" data-to="away"><div class="card-row"><div class="card-main">
+      <div class="card-title">A long weekend</div>
+      <div class="card-sub">Under five hours, and no embassy visa for either of you</div>
+    </div>${svg(I.next)}</div></article>
     <article class="card tap" style="margin-top:10px" data-act="go" data-to="wish"><div class="card-row"><div class="card-main">
       <div class="card-title">Where we might go</div>
       <div class="card-sub">${DEST.length} countries with visas, seasons and fares${wishes?` · ${wishes} on our list`:''}</div>
@@ -1384,6 +1434,149 @@ const IDEAS = [
 ['Hammam and spa, then say nothing for an hour afterwards','splurge city halfday calm romantic'],
 ['Watch the sunset from the highest place you can get to for free','free city hour calm romantic'],
 ['Sunrise on the beach with coffee, back home before it gets hot','free beach hour calm romantic outdoors'],
+['Drive to Hatta for the day with a cool box and no itinerary','cheap roadtrip dayout adventure outdoors cool'],
+['Breakfast at a beach café before either of you checks a phone','cheap beach hour calm romantic outdoors'],
+['Walk the whole Dubai Creek Harbour promenade at sunset','free city evening calm romantic outdoors cool'],
+['Ras Al Khor flamingo hide, early, with binoculars','free city hour calm outdoors cool'],
+['Take the abra across and eat wherever smells best','cheap city evening tasty adventure cool'],
+['Al Seef at night, walk the old side, eat on the water','cheap city evening romantic culture cool'],
+['Karak and a drive along Jumeirah Beach Road with the windows down','free city hour calm playful'],
+['Find the best shawarma in Dubai. Keep a scorecard. Take months','cheap city evening tasty playful'],
+['Kite Beach at sunrise, then breakfast in the sand','free beach halfday calm romantic outdoors cool'],
+['A whole Friday with no plans and no phone between you','free home dayout calm romantic'],
+['Book the cheapest hotel with a pool and treat it like abroad','mid city overnight playful calm'],
+['Cycle the Dubai Water Canal path end to end','free city halfday active outdoors cool'],
+['Global Village, one country per visit, work through them all','cheap city evening playful culture cool'],
+['Sunset from the top of a car park in Downtown. The view is absurd','free city hour romantic playful outdoors'],
+['Ripe Market, buy only what neither of you recognises, then cook it','cheap city halfday tasty creative cool'],
+['Second-hand book shop, pick a book for each other, read them both','cheap city halfday calm creative'],
+['Alserkal on a Saturday, galleries then coffee then argue about the art','cheap city halfday culture creative'],
+['A picnic in Zabeel Park with proper food, not sandwiches','cheap city evening romantic outdoors cool'],
+['Watch planes land from the Garhoud side. Oddly calming','free city hour calm playful outdoors'],
+['Drive to Fujairah for the day, swim, drive back','cheap roadtrip dayout adventure outdoors cool'],
+['Go to the fish market, buy dinner, have them cook it','cheap city evening tasty adventure'],
+['One museum a month, the small ones, all year','cheap city halfday culture calm'],
+['A film at home you both loved as teenagers, and no commentary','free home evening playful romantic'],
+['Cook her mother\'s recipe together and call her to get it right','cheap home evening tasty romantic'],
+['Learn one dish so well you never need the recipe again','cheap home evening tasty creative'],
+['Take a photo in the same spot every month for a year','free city hour creative romantic'],
+['Write down ten things to do before the wedding. Do one tonight','free home hour creative romantic'],
+['Plan the honeymoon properly, with a map and a budget and snacks','free home evening calm creative'],
+['Go through the wedding budget together, honestly, then order dessert','cheap city evening calm'],
+['Look at flats you cannot afford. Just for the afternoon','free city halfday playful creative'],
+['A whole evening asking each other questions you have never asked','free home evening romantic calm'],
+['Tell each other the three best days of your life, in detail','free home hour romantic calm'],
+['Name the thing you are each most worried about, then leave it there','free home hour calm romantic'],
+['Plan the next twelve months on one page and pin it up','free home evening creative calm'],
+['Each pick a skill to teach the other over a month','free home evening creative playful'],
+['Cook competitively. Same three ingredients. She judges, then you do','cheap home evening tasty playful'],
+['Book a padel court for an hour and lose gracefully','mid city hour active playful'],
+['Swim laps together and then eat everything','cheap city hour active playful'],
+['Walk ten thousand steps somewhere neither of you has walked','free city halfday active outdoors cool'],
+['Al Qudra before sunrise with a flask of coffee','free desert halfday calm romantic outdoors cool'],
+['Camp one night at Al Qudra with a proper tent','cheap desert overnight adventure outdoors cool'],
+['Stargaze at Al Marmoom with an app and a blanket','free desert evening calm romantic outdoors cool'],
+['Drive to Jebel Jais for the sunset and eat at the top','cheap roadtrip dayout romantic adventure outdoors cool'],
+['A day in Abu Dhabi: mosque, Louvre, corniche, home late','mid roadtrip dayout culture romantic cool'],
+['Take the Metro end to end and get off wherever looks interesting','cheap city halfday playful adventure'],
+['Try five desserts in one evening and rank them','cheap city evening tasty playful'],
+['Find a rooftop with no minimum spend. They exist','cheap city evening romantic cool outdoors'],
+['Buy a plant each and see whose survives longer','cheap home hour playful calm'],
+['Cook breakfast for each other in silence, then talk about it','free home hour calm romantic'],
+['One of you plans the whole evening. The other asks no questions','cheap city evening romantic playful'],
+['Swap phones for an hour and show each other what you actually look at','free home hour playful romantic'],
+['Sort out one thing that has annoyed you both for months','free home halfday calm active'],
+['Do the food shop together and cook the whole week ahead','cheap home halfday tasty active'],
+['Go to a mosque open day and learn something','free city halfday culture calm cool'],
+['Visit a mall you never go to and treat it like a foreign city','free city halfday playful'],
+['Do a class you would both be bad at. Pottery, dance, anything','mid city halfday creative playful'],
+['Paint a wall a colour you both have to agree on','cheap home dayout creative active'],
+['Watch the sunrise from the balcony without saying anything','free home hour calm romantic'],
+['Write down what you love about each other. Swap. Do not comment','free home hour romantic calm'],
+['Delete a hundred photos each and keep the twenty that matter','free home hour calm creative'],
+['Have the difficult conversation you have both been avoiding, kindly','free home hour calm'],
+['Book the flights you keep talking about. Tonight. Whatever they cost','mid home hour adventure romantic'],
+['Cook for someone else together and take it to them','cheap home evening tasty calm'],
+['A whole day where she decides everything','cheap city dayout playful romantic'],
+['A whole day where you decide everything','cheap city dayout playful romantic'],
+['Learn twenty words of each other\'s language properly','free home hour creative romantic'],
+['Watch a film in Arabic with subtitles and no phones','free home evening calm culture'],
+['Go to a live music night somewhere small','mid city evening romantic culture'],
+['Drive somewhere for one specific dish and drive straight back','cheap roadtrip evening tasty adventure'],
+['Do the Fountain from the bridge, then walk the whole lake','free city evening romantic cool outdoors'],
+['Sit in Creek Park until it gets dark','free city evening calm outdoors cool'],
+['Have a proper Sunday roast somewhere and then do nothing','mid city dayout tasty calm'],
+['Take a cooking class for a cuisine neither of you knows','mid city halfday tasty creative'],
+['Supermarket sweep: AED 100 each, best dinner wins','cheap home evening tasty playful'],
+['Blind-taste five olive oils, five honeys, or five kinds of dates','cheap home hour tasty playful'],
+['Make a scrapbook of the year with actual scissors and glue','cheap home evening creative romantic'],
+['Frame one photo properly and hang it where you both see it','cheap home hour creative romantic'],
+['Write the wedding speeches early and read them to each other','free home evening romantic creative'],
+['Pick a charity together and do something for it this month','free home halfday calm'],
+['Volunteer somewhere for a morning','free city halfday calm active'],
+['Go to a flea market and haggle badly','cheap city halfday playful cool'],
+['Take a long drive with a playlist neither of you has heard','free roadtrip halfday calm romantic'],
+['Get up for Fajr and watch the city wake up','free city hour calm romantic outdoors'],
+['Unsubscribe from everything, together, in one sitting','free home hour calm'],
+['Each write the next ten years as you hope it goes. Compare','free home evening romantic creative'],
+['Breakfast somewhere with a view every Friday for a month','mid city halfday romantic calm'],
+['Try the restaurant you always drive past','mid city evening tasty playful'],
+['Cook something that takes six hours and do nothing else that day','cheap home dayout tasty calm'],
+['Go bowling badly and take it very seriously','cheap city evening playful active'],
+['Take a boat out of the Marina at golden hour','mid water evening romantic outdoors'],
+['Do a beach clean for an hour, then swim','free beach halfday active calm outdoors cool'],
+['Go somewhere you both said you would never go','cheap city evening playful adventure'],
+['Learn each other\'s coffee order well enough to make it perfectly','free home hour romantic calm'],
+['Sit somewhere high and name every building you can see','free city hour playful calm outdoors'],
+['Have a proper conversation about money with no defensiveness','free home hour calm'],
+['Write the house rules for the marriage. Actually write them down','free home evening creative calm'],
+['Take a day off together mid-week when nobody else is out','cheap city dayout calm romantic'],
+['Buy each other a book you think they should read','cheap city hour creative romantic'],
+['Cook every meal from one country for a whole weekend','cheap home dayout tasty creative'],
+['Go to the airport, watch the boards, plan a trip from what is leaving','free city hour playful adventure'],
+['Learn one card game properly and play it for a year','free home hour playful calm'],
+['Picnic on the balcony in February when the weather is perfect','free home evening romantic calm cool'],
+['Ask each other what would make next month easier. Then do it','free home hour calm romantic'],
+['Go to Dubai Creek Harbour for the fountain show and walk after','free city evening romantic outdoors cool'],
+['Sunday breakfast somewhere new every week until you find the one','cheap city halfday tasty calm'],
+['Try a cuisine from a country neither of you could find on a map','cheap city evening tasty adventure'],
+['Do the whole Dubai Marina walk and count the boats','free city halfday active outdoors cool'],
+['Sit in a hotel lobby and pretend you are guests','free city hour playful calm'],
+['Book a hotel breakfast without staying there','mid city halfday tasty romantic'],
+['Give each other AED 50 and an hour in a mall to find a gift','cheap city hour playful romantic'],
+['Take a class in something neither of you will ever use again','mid city halfday playful creative'],
+['Learn to make her mother\'s tea exactly right','free home hour tasty romantic'],
+['Watch the sun set from the Palm and the moon rise from the beach','free beach evening romantic outdoors cool'],
+['Do a full day with no money spent at all. Plan it properly','free city dayout playful creative'],
+['Write down every place you have been together and pin them on a map','free home hour creative romantic'],
+['Cook the meal you had on your first date','cheap home evening tasty romantic'],
+['Go back to where you had your first date and order the same thing','mid city evening romantic tasty'],
+['Read the same article and argue about it properly','free home hour calm creative'],
+['Do a crossword together and admit when you are stuck','free home hour playful calm'],
+['Buy a disposable camera, use all 27, get them developed','cheap city halfday creative playful'],
+['Walk somewhere at night with no destination and no map','free city evening calm romantic outdoors cool'],
+['Take turns choosing a song and explaining why, all evening','free home evening romantic creative'],
+['Find the oldest building you can get into and go inside','cheap city halfday culture cool'],
+['Have dinner at the counter and talk to the chef','mid city evening tasty culture'],
+['Eat somewhere with plastic chairs and no menu in English','cheap city evening tasty adventure'],
+['Do the whole week\'s cooking on a Saturday with music on','cheap home halfday tasty active'],
+['Order the thing you cannot pronounce, wherever you are','cheap city evening tasty playful'],
+['Have a proper afternoon nap and then go out late','free home halfday calm romantic'],
+['Sit on the balcony with the lights off and let it get late','free home evening calm romantic'],
+['Go and look at the sea for twenty minutes and then come home','free beach hour calm romantic outdoors'],
+['Learn one thing about each other\'s country you did not know','free home hour culture romantic'],
+['Cook a Syrian dish and a South African one on the same night','cheap home evening tasty creative romantic'],
+['Plan where you would live if you left Dubai tomorrow','free home evening creative romantic'],
+['Look at the wedding photos of both your parents together','free home hour romantic calm'],
+['Ask each other what you were like at nineteen','free home hour romantic playful'],
+['Do one thing each that scares you slightly, on the same day','cheap city dayout adventure playful'],
+['Take a completely different route home and stop wherever looks good','free city evening playful adventure'],
+['Have a picnic in the car park of somewhere with a view','free city evening romantic playful outdoors'],
+['Go to a supermarket in a neighbourhood you never visit','cheap city hour playful adventure'],
+['Buy ingredients for one dish from three different shops','cheap city halfday tasty adventure'],
+['Watch a documentary about somewhere you want to go','free home evening calm culture'],
+['Make the packing list for a trip you have not booked yet','free home hour playful creative'],
+['Choose the next three books you will both read','free home hour calm creative'],
 
 /* — a whole day, at home, making something ————————————— */
 ['Paint a canvas each and hang them both, whatever they look like','free home dayout creative playful'],
@@ -1424,176 +1617,256 @@ const IDEAS = [
 ['Make a playlist each for the other, twelve songs, explain three','free home hour creative romantic']
 ];
 
-/* ══════════════════════════════════════════════════════════
-   Fine dining in Dubai
-   Base list is Cornelius\u0027s own, checked and corrected, plus what
-   has opened since. Star marks show only what could be confirmed
-   from the MICHELIN Guide Dubai 2025 — the 2026 edition was
-   postponed, so those stars are still the current ones.
-   [name, where, cuisine, stars, flag]  flag: new | soon | green
-   ══════════════════════════════════════════════════════════ */
+/* [name, area, cuisine, price band, instagram handle]
+   1 under AED 75pp · 2 = 75-200 · 3 = 200-450 · 4 = 450+ */
 const REST = [
-['FZN by Björn Frantzén','Atlantis The Palm','Scandinavian–Asian tasting','3',''],
-['Trèsind Studio','St. Regis Gardens, Palm Jumeirah','Progressive Indian tasting','3','moved'],
-['Row on 45','Grosvenor House, Marina','Modern British tasting','2','top'],
-['STAY by Yannick Alléno','One&Only The Palm','French tasting','2',''],
-['Il Ristorante – Niko Romito','Bvlgari Hotel, Jumeirah Bay','Italian','',''],
-['Ossiano','Atlantis The Palm','Seafood, underwater','1',''],
-['Al Muntaha','Burj Al Arab','Contemporary European','1',''],
-['Hōseki','Bvlgari Hotel, Jumeirah Bay','Nine-seat omakase','1',''],
-['avatāra','voco Dubai','Vegetarian Indian tasting','1',''],
-['Manāo','Dubai — check listing','Thai','1','new'],
-['La Dame de Pic Dubai','One&Only One Za\u2019abeel','French','1','new'],
-['Trèsind','One&Only Royal Mirage','Modern Indian','',''],
-['Orfali Bros Bistro','Wasl 51, Jumeirah','Syrian-rooted bistro','',''],
-['Teible','Jameel Arts Centre','Seasonal, low waste','','green'],
-['BOCA','DIFC','Spanish-Mediterranean','','green'],
-['LOWE','KOA Canvas, Al Barari','Fire-cooked, zero waste','','green'],
-['Dinner by Heston Blumenthal','Atlantis The Royal','Historic British','',''],
-['Jaleo by José Andrés','Atlantis The Royal','Spanish','',''],
-['Estiatorio Milos','Atlantis The Royal','Greek seafood','',''],
-['La Mar by Gastón Acurio','Atlantis The Royal','Peruvian','',''],
-['Ling Ling','Atlantis The Royal','Cantonese, late','',''],
-['Nobu','Atlantis The Palm','Japanese-Peruvian','',''],
-['Celebrities by Mauro Colagreco','One&Only Royal Mirage','French','',''],
-['L\u2019Atelier de Joël Robuchon','DIFC','French counter','',''],
-['L\u2019Abysse Dubai','One&Only The Palm','Omakase by Yannick Alléno','','new'],
-['Ristorante L\u2019Olivo at Al Mahara','Burj Al Arab','Italian, aquarium room','',''],
-['SAL','Burj Al Arab','Poolside Mediterranean','',''],
-['Pierchic','Jumeirah Al Qasr','Seafood on the pier','',''],
-['Zheng He\u2019s','Jumeirah Mina A\u2019Salam','Chinese, waterside','',''],
-['Pai Thai','Jumeirah Al Qasr','Thai, arrive by abra','',''],
-['French Riviera','Jumeirah Al Qasr','French','',''],
-['Folly','Madinat Jumeirah','Modern European','',''],
-['Il Borro Tuscan Bistro','Jumeirah Al Naseem','Tuscan','',''],
-['Flamingo Room by tashas','Jumeirah Al Naseem','South African–inspired','',''],
-['Mayabay','Jumeirah Al Naseem','Thai-Japanese','',''],
-['Kayto','Jumeirah Al Naseem','Nikkei','',''],
-['Zuma Dubai','DIFC','Contemporary Japanese','',''],
-['LPM Restaurant & Bar','DIFC','French Riviera','',''],
-['GAIA','DIFC','Greek','',''],
-['Amazónico','DIFC','Latin American','',''],
-['Roberto\u2019s','DIFC','Italian','',''],
-['CLAP','DIFC','Japanese','',''],
-['Hutong','DIFC','Northern Chinese','',''],
-['Indochine','DIFC','Vietnamese-French','',''],
-['Shanghai Me','DIFC','Pan-Asian, 1930s room','',''],
-['Marea','DIFC','Italian seafood','',''],
-['Sucre','DIFC','Latin American','',''],
-['Caviar Kaspia','DIFC','Caviar, Parisian','',''],
-['Chic Nonna','Index Tower, DIFC','Italian','',''],
-['Avli by tashas','DIFC','Greek','',''],
-['Alaya','DIFC','Levantine','',''],
-['BB Social Dining','DIFC','Asian small plates','',''],
-['MINA Brasserie','Four Seasons DIFC','American brasserie','',''],
-['Bull & Bear','Waldorf Astoria DIFC','European','',''],
-['Josette','ICD Brookfield Place','French brasserie','',''],
-['La Niña','ICD Brookfield Place','Latin American','',''],
-['Scott\u2019s','Gate Village, DIFC','British seafood','','new'],
-['ZEA','Emirates Financial Towers, DIFC','Mediterranean','','new'],
-['Nazaara','Emirates Financial Towers, DIFC','Contemporary Indian','','new'],
-['Mimi Kakushi','Four Seasons Jumeirah Beach','1920s Osaka Japanese','','top'],
-['COYA Dubai','Four Seasons Jumeirah Beach','Peruvian','',''],
-['Scalini','Four Seasons Jumeirah Beach','Italian','',''],
-['Akira Back','W Dubai – The Palm','Japanese-Korean','',''],
-['ATTIKO','W Dubai – Mina Seyahi','Pan-Asian rooftop','',''],
-['SUSHISAMBA','Palm Tower','Japanese-Brazilian-Peruvian','',''],
-['CouCou','Palm Tower','French','',''],
-['Ristorante Loren','West Palm','Italian','',''],
-['Social','Waldorf Astoria The Palm','Modern European','',''],
-['Rüya Dubai','The St. Regis Dubai The Palm','Anatolian','',''],
-['Smoked Room','St. Regis Gardens','Smoke-led tasting','','new'],
-['HANU','St. Regis Gardens','Korean grill','','new'],
-['Ginori Terrace','St. Regis Downtown','Italian','','new'],
-['AVLU','Palm Jumeirah','Greek-Turkish','','new'],
-['Maiden Shanghai','FIVE Palm Jumeirah','Shanghainese','',''],
-['Cinque','FIVE Palm Jumeirah','Italian','',''],
-['Mott 32','Address Beach Resort','Cantonese','',''],
-['Chuan','The Pointe','Chinese','',''],
-['La Terrazza','Bvlgari Resort, Jumeirah Bay','Italian summer terrace','','new'],
-['At.mosphere','Burj Khalifa','European, 122nd floor','',''],
-['Armani/Ristorante','Armani Hotel, Burj Khalifa','Italian','',''],
-['Armani/Hashi','Armani Hotel, Burj Khalifa','Japanese','',''],
-['Fouquet\u2019s Dubai','Downtown','French brasserie','',''],
-['Jun\u2019s','Downtown','Asian-American','',''],
-['L\u2019Avenue','Fashion Avenue, Dubai Mall','French brasserie','','new'],
-['Yù & Mì','Mandarin Oriental Downtown','1960s Hong Kong','','new'],
-['99 Sushi Bar','Address Downtown','Japanese-Spanish','',''],
-['Netsu by Ross Shonahan','Mandarin Oriental Jumeirah','Japanese wagyu','',''],
-['Tasca by José Avillez','Mandarin Oriental Jumeirah','Portuguese','',''],
-['Masti','The Dubai EDITION','Modern Indian','',''],
-['Sumosan','The Dubai EDITION','Japanese','',''],
-['Ninive','Jumeirah Emirates Towers','Middle Eastern tent','',''],
-['La Cantine du Faubourg','Jumeirah Emirates Towers','French','',''],
-['Gohan','Jumeirah Emirates Towers','Japanese','',''],
-['Twiggy by La Cantine','Park Hyatt Dubai','French, creekside','',''],
-['Indego by Vineet','Grosvenor House','Indian','',''],
-['City Social','Grosvenor House','British','',''],
-['Bushra by Buddha-Bar','Grosvenor House','Levantine','',''],
-['Indya by Vineet','Le Royal Méridien','Indian','',''],
-['Rhodes W1','Le Royal Méridien','Modern British','',''],
-['Prime68','JW Marriott Marquis','Steakhouse, 68th floor','',''],
-['Tian Cha','JW Marriott Marquis','Tea-led Chinese','',''],
-['Marina Social','InterContinental Dubai Marina','Modern European','',''],
-['Pierre\u2019s TT','InterContinental Festival City','French','',''],
-['L\u2019Amo Bistro Del Mare','Dubai Harbour','Italian seafood','',''],
-['Alici','Bluewaters','Italian seafood','',''],
-['Bungalo34','Nikki Beach Residences','Mediterranean beach','',''],
-['Demon Duck','Caesars Palace, Bluewaters','Chinese-American','',''],
-['Takahisa','Caesars Palace, Bluewaters','Japanese','',''],
-['Taiko','Sofitel The Obelisk','Japanese','',''],
-['Brasserie Boulud','Sofitel The Obelisk','French','',''],
-['Fi\u2019lia','SLS Dubai, Business Bay','Italian','',''],
-['Bella','Grand Millennium Business Bay','Italian','',''],
-['ROKA','ME Dubai','Robatayaki','',''],
-['Basko','ME Dubai','Italian','',''],
-['The MAINE Land Brasserie','ME Dubai','Brasserie','',''],
-['Carnival by Trèsind','Burj Daman','Playful Indian','',''],
-['The Artisan Il Ristorante','Burj Daman','Italian','',''],
-['Moonrise','Eden House, Jumeirah','Eight-seat rooftop tasting','',''],
-['Reif Japanese Kushiyaki','Dar Wasl','Kushiyaki','',''],
-['TERO by Chef Reif Othman','Dubai Hills Business Park','Tasting menu','','new'],
-['11 Woodfire','Jumeirah','Wood fire','',''],
-['21grams','Meyan Mall','Balkan','',''],
-['Kinoya','Onyx Tower','Ramen and izakaya','',''],
-['Goldfish Sushi & Yakitori','Galleria Mall, Al Wasl','Japanese','',''],
-['Long Teng','U-Bora Tower, Business Bay','Cantonese seafood','',''],
-['Fusion Ceviche','JLT','Peruvian','',''],
-['CQ Brasserie','JLT','French brasserie','','top'],
-['Carine','Emirates Golf Club','French','',''],
-['RSVP','Boxpark','European','',''],
-['Kigo','Dubai — check listing','Tasting menu','','top'],
-['Birch','Dubai — check listing','Tasting menu','','new'],
-['Gymkhana','Dubai — opening September 2026','Indian','','soon'],
-['Rocambolesco','Uptown Dubai — September 2026','Italian','','soon'],
-['Zuma Beachhouse','Jumeirah 1 — opening','Japanese beachside','','soon'],
-['Hikiniku To Come','Al Quoz — opening','Japanese hamburg steak','','soon'],
-['Barrafina','Dubai — opening','Spanish counter','','soon'],
-['Torno Subito','W Dubai – The Palm','Italian, 1960s Riviera','',''],
-['Ariana\u2019s Persian Kitchen','Atlantis The Royal','Persian','',''],
-['Ce La Vi','Address Sky View','Pan-Asian, rooftop','',''],
-['Carbone','Dubai — check listing','Italian-American','','top'],
-['3 Fils','Jumeirah Fishing Harbour','Japanese-leaning, no fuss','',''],
-['Bait Maryam','JLT','Levantine home cooking','',''],
-['Al Khayma Heritage Restaurant','Al Fahidi','Emirati','',''],
-['Duo Gastrobar','Dar Wasl','European small plates','',''],
-['Hawkerboi','JLT','Pan-Asian','','top'],
-['Kima Izakaya','JLT','Japanese izakaya','',''],
-['Iliana','Dubai — check listing','Greek, beachfront','',''],
-['Harummanis','Dubai — check listing','Indonesian-Malay','','']
+['Ravi Restaurant','Deira & Bur Dubai','Pakistani',1,''],
+['Al Ustad Special Kabab','Deira & Bur Dubai','Persian',1,''],
+['Al Mallah','Deira & Bur Dubai','Lebanese street food',1,''],
+['Bu Qtair','Deira & Bur Dubai','Seafood shack',1,''],
+['Aryaas','Deira & Bur Dubai','South Indian vegetarian',1,''],
+['Calicut Notebook','Deira & Bur Dubai','Kerala',1,''],
+['Saravana Bhavan','Deira & Bur Dubai','South Indian vegetarian',1,''],
+['Sind Punjab','Deira & Bur Dubai','North Indian',1,''],
+['Al Tawasol','Deira & Bur Dubai','Yemeni',1,''],
+['Bait Al Mandi','Deira & Bur Dubai','Yemeni',1,''],
+['Special Ostadi','Deira & Bur Dubai','Iranian kebab',1,''],
+['Afghan Khorasan Kabab','Deira & Bur Dubai','Afghan',1,''],
+['Karachi Darbar','Deira & Bur Dubai','Pakistani',1,''],
+['Al Reef Lebanese Bakery','Deira & Bur Dubai','Manakish',1,''],
+['Antique Bazaar','Deira & Bur Dubai','North Indian',2,''],
+['Table 9','Deira & Bur Dubai','European',3,''],
+['Arabian Tea House','Deira & Bur Dubai','Emirati',1,''],
+['XVA Café','Deira & Bur Dubai','Vegetarian',1,''],
+['Al Khayma Heritage','Deira & Bur Dubai','Emirati',2,''],
+['Aroos Damascus','Deira & Bur Dubai','Syrian',1,''],
+['Samad al Iraqi','Deira & Bur Dubai','Iraqi',2,''],
+['Qwaider Al Nabulsi','Deira & Bur Dubai','Palestinian',1,''],
+['Bombay Chowpatty','Deira & Bur Dubai','Indian street food',1,''],
+['Puranmal','Deira & Bur Dubai','Rajasthani thali',1,''],
+['Bombay Borough','Karama & Satwa','Modern Indian',2,''],
+['Pak Liyari','Karama & Satwa','Pakistani',1,''],
+['Al Safadi','Karama & Satwa','Lebanese',2,''],
+['Gazebo','Karama & Satwa','North Indian',2,''],
+['Chappan Bhog','Karama & Satwa','Indian sweets & thali',1,''],
+['Zaroob','Karama & Satwa','Levantine street food',1,''],
+['Operation Falafel','Karama & Satwa','Levantine',1,''],
+['Al Farooj Fresh','Karama & Satwa','Grilled chicken',1,''],
+['Nihari Inn','Karama & Satwa','Pakistani',1,''],
+['Kulcha King','Karama & Satwa','Amritsari kulcha',1,''],
+['Sahib Sindh Sultan','Karama & Satwa','North Indian',2,''],
+['Chef Lanka','Karama & Satwa','Sri Lankan',1,''],
+['Jaffer Bhai’s','Karama & Satwa','Biryani',1,''],
+['Filli Café','Karama & Satwa','Karak tea',1,''],
+['Teible','Al Quoz & Alserkal','Seasonal, low waste',3,''],
+['Nightjar Coffee','Al Quoz & Alserkal','Café',1,''],
+['Wild & The Moon','Al Quoz & Alserkal','Plant-based',2,''],
+['Project Chaiwala','Al Quoz & Alserkal','Indian café',1,''],
+['Hikiniku To Come','Al Quoz & Alserkal','Japanese hamburg',2,''],
+['Brix Dessert','Al Quoz & Alserkal','Desserts',1,''],
+['The Grey','Al Quoz & Alserkal','Café',2,''],
+['Kave','Al Quoz & Alserkal','Café',1,''],
+['Mattar Farm Kitchen','Al Quoz & Alserkal','Barbecue',2,''],
+['Rove Café','Al Quoz & Alserkal','All-day',1,''],
+['Duo Gastrobar','Al Quoz & Alserkal','European small plates',2,''],
+['SALT','Al Quoz & Alserkal','Burgers',1,''],
+['Bait Maryam','JLT','Levantine home cooking',2,''],
+['Hawkerboi','JLT','Pan-Asian',2,''],
+['Kima Izakaya','JLT','Japanese',2,''],
+['Fusion Ceviche','JLT','Peruvian',2,''],
+['CQ Brasserie','JLT','French brasserie',3,''],
+['Couqley','JLT','French bistro',2,''],
+['Sushi Art','JLT','Japanese',2,''],
+['Nomad Days','JLT','Café',1,''],
+['Ivory','JLT','Café & brunch',2,''],
+['Bosporus','JLT','Turkish',2,''],
+['Lucky Fish','JLT','Seafood',2,''],
+['Barbecue Delights','JLT','Pakistani grill',1,''],
+['Al Bait Al Shami','JLT','Syrian',1,''],
+['Dolce Vita','JLT','Italian',2,''],
+['Loona Dubai','Dubai Creek Harbour','Mediterranean',3,'loona.ae'],
+['The Guild','Dubai Creek Harbour','European',3,'theguilddubai'],
+['Bespoke','Dubai Creek Harbour','Café & brunch',2,''],
+['Nomad Kitchen','Dubai Creek Harbour','All-day',2,''],
+['Vida Creek Harbour Terrace','Dubai Creek Harbour','International',2,''],
+['Chic Nonna Creek','Dubai Creek Harbour','Italian',3,''],
+['Aprons & Hammers','Dubai Creek Harbour','Seafood',2,''],
+['Sikka Café','Dubai Creek Harbour','Emirati café',1,''],
+['Boardwalk Creek','Dubai Creek Harbour','International',2,''],
+['Costa Creek Beach','Dubai Creek Harbour','Café',1,''],
+['Window','City Walk','Modern European',3,'window.dxb'],
+['La Colline','City Walk','French',3,'lacolline.ae'],
+['Three Bros Kitchen','City Walk','Comfort food',2,'threebros_kitchen'],
+['Kaimuki','City Walk','Hawaiian-Japanese',2,''],
+['Tortuga','City Walk','Mexican',2,''],
+['Fiya','City Walk','Mediterranean',2,''],
+['Baker & Spice','City Walk','Organic',2,''],
+['Somewhere','City Walk','Emirati-fusion',2,''],
+['Bacaro','City Walk','Italian',2,''],
+['La Serre','City Walk','French bistro',3,''],
+['Nusr-Et','City Walk','Steakhouse',4,''],
+['Circle Café','City Walk','All-day',1,''],
+['Eataly','City Walk','Italian market',2,''],
+['Al Fanar','City Walk','Emirati',2,''],
+['Cheesecake Factory','City Walk','American',2,''],
+['Gigi Rigolatto','J1 Beach & La Mer','Italian',4,''],
+['Sirene Beach','J1 Beach & La Mer','Greek',4,''],
+['Baoli Beach','J1 Beach & La Mer','Mediterranean',4,''],
+['Ammos','J1 Beach & La Mer','Greek seafood',3,''],
+['Bâoli','J1 Beach & La Mer','Mediterranean',4,''],
+['Isola Ristorante','J1 Beach & La Mer','Italian',3,''],
+['Laguna Beach','J1 Beach & La Mer','International',2,''],
+['Jones the Grocer','J1 Beach & La Mer','Café',2,''],
+['Bla Bla Beach','J1 Beach & La Mer','International',2,''],
+['Salt La Mer','J1 Beach & La Mer','Burgers',1,''],
+['Orfali Bros Bistro','Jumeirah & Umm Suqeim','Syrian-rooted bistro',3,''],
+['3 Fils','Jumeirah & Umm Suqeim','Japanese-leaning',2,''],
+['Moonrise','Jumeirah & Umm Suqeim','Eight-seat tasting',4,'moonrise.xyz'],
+['Reif Japanese Kushiyaki','Jumeirah & Umm Suqeim','Kushiyaki',2,''],
+['Kinoya','Jumeirah & Umm Suqeim','Ramen & izakaya',2,''],
+['Pierchic','Jumeirah & Umm Suqeim','Seafood',4,''],
+['Al Fanar Jumeirah','Jumeirah & Umm Suqeim','Emirati',2,''],
+['Common Grounds','Jumeirah & Umm Suqeim','Café',2,''],
+['Tom & Serg','Jumeirah & Umm Suqeim','Café',2,''],
+['Lila Molino','Jumeirah & Umm Suqeim','Mexican',2,''],
+['Sum of Us','Jumeirah & Umm Suqeim','Café',2,''],
+['Comptoir 102','Jumeirah & Umm Suqeim','Organic café',2,''],
+['Boston Lane','Jumeirah & Umm Suqeim','Café',1,''],
+['Goldfish Sushi & Yakitori','Jumeirah & Umm Suqeim','Japanese',2,''],
+['Klay Talay','Jumeirah & Umm Suqeim','Thai',2,''],
+['Zoë','Jumeirah & Umm Suqeim','Mediterranean',2,''],
+['Milas','Jumeirah & Umm Suqeim','Emirati',2,''],
+['Jun’s','DIFC','Asian-American',3,'junsdubai'],
+['Zuma Dubai','DIFC','Japanese',4,''],
+['LPM Restaurant & Bar','DIFC','French Riviera',4,''],
+['GAIA','DIFC','Greek',4,''],
+['Amazónico','DIFC','Latin American',4,''],
+['BOCA','DIFC','Spanish-Mediterranean',3,''],
+['Avli by tashas','DIFC','Greek',3,''],
+['BB Social Dining','DIFC','Asian small plates',3,''],
+['Alaya','DIFC','Levantine',3,''],
+['Roberto’s','DIFC','Italian',4,''],
+['Josette','DIFC','French brasserie',3,''],
+['La Niña','DIFC','Latin American',3,''],
+['Scott’s','DIFC','British seafood',4,''],
+['Caviar Kaspia','DIFC','Caviar',4,''],
+['Marea','DIFC','Italian seafood',4,''],
+['Sucre','DIFC','Latin American',3,''],
+['Hutong','DIFC','Northern Chinese',4,''],
+['Indochine','DIFC','Vietnamese-French',3,''],
+['Shanghai Me','DIFC','Pan-Asian',4,''],
+['Nazaara','DIFC','Contemporary Indian',3,''],
+['ZEA','DIFC','Mediterranean',3,''],
+['L’Atelier de Joël Robuchon','DIFC','French',4,''],
+['Angelina','DIFC','Café & patisserie',2,''],
+['Bagatelle','DIFC','French',4,''],
+['Gerbou','DIFC','Emirati',3,''],
+['Tashas','DIFC','Café',2,''],
+['At.mosphere','Downtown & Business Bay','European',4,''],
+['Armani/Ristorante','Downtown & Business Bay','Italian',4,''],
+['Fouquet’s Dubai','Downtown & Business Bay','French brasserie',4,''],
+['L’Avenue','Downtown & Business Bay','French brasserie',3,''],
+['Yù & Mì','Downtown & Business Bay','Hong Kong',3,''],
+['99 Sushi Bar','Downtown & Business Bay','Japanese-Spanish',4,''],
+['Carbone','Downtown & Business Bay','Italian-American',4,''],
+['Ce La Vi','Downtown & Business Bay','Pan-Asian rooftop',3,''],
+['Time Out Market','Downtown & Business Bay','Food hall',2,''],
+['Mama Zonia','Downtown & Business Bay','Amazonian',3,''],
+['Fi’lia','Downtown & Business Bay','Italian',3,''],
+['ROKA','Downtown & Business Bay','Robatayaki',4,''],
+['The MAINE Land Brasserie','Downtown & Business Bay','Brasserie',3,''],
+['Bella','Downtown & Business Bay','Italian',2,''],
+['Long Teng','Downtown & Business Bay','Cantonese seafood',3,''],
+['Karak House','Downtown & Business Bay','Emirati café',1,''],
+['Reform Social & Grill','Downtown & Business Bay','British',2,''],
+['Publique','Downtown & Business Bay','Alpine',2,''],
+['Tong Thai','Downtown & Business Bay','Thai',3,''],
+['Cassette','Downtown & Business Bay','Café',2,''],
+['Kaftan','Downtown & Business Bay','Turkish',3,''],
+['Nara','Downtown & Business Bay','Korean',2,''],
+['Alici','Marina, JBR & Bluewaters','Italian seafood',3,''],
+['L’Amo Bistro Del Mare','Marina, JBR & Bluewaters','Italian seafood',3,''],
+['Maison Revka','Marina, JBR & Bluewaters','Russian-French',4,''],
+['Demon Duck','Marina, JBR & Bluewaters','Chinese-American',3,''],
+['Takahisa','Marina, JBR & Bluewaters','Japanese',4,''],
+['Pitfire Pizza','Marina, JBR & Bluewaters','Pizza',1,''],
+['Grand Cru','Marina, JBR & Bluewaters','Café',2,''],
+['Bosporus JBR','Marina, JBR & Bluewaters','Turkish',2,''],
+['Asado','Marina, JBR & Bluewaters','Argentinian grill',4,''],
+['Indego by Vineet','Marina, JBR & Bluewaters','Indian',3,''],
+['City Social','Marina, JBR & Bluewaters','British',3,''],
+['Marina Social','Marina, JBR & Bluewaters','Modern European',3,''],
+['Zero Gravity','Marina, JBR & Bluewaters','International',3,''],
+['Bla Bla','Marina, JBR & Bluewaters','International',2,''],
+['Massaad','Marina, JBR & Bluewaters','Lebanese barbecue',2,''],
+['The Cheat Day','Marina, JBR & Bluewaters','Burgers',1,''],
+['Wokyo Noodle Bar','Marina, JBR & Bluewaters','Asian',1,''],
+['Karma Kafé','Marina, JBR & Bluewaters','Pan-Asian',3,''],
+['Akira Back','Palm Jumeirah','Japanese-Korean',4,''],
+['SUSHISAMBA','Palm Jumeirah','Japanese-Brazilian',4,''],
+['CouCou','Palm Jumeirah','French',3,''],
+['Ristorante Loren','Palm Jumeirah','Italian',3,''],
+['Mott 32','Palm Jumeirah','Cantonese',4,''],
+['Ling Ling','Palm Jumeirah','Cantonese',4,''],
+['Nobu','Palm Jumeirah','Japanese-Peruvian',4,''],
+['Ossiano','Palm Jumeirah','Seafood',4,''],
+['Torno Subito','Palm Jumeirah','Italian',3,''],
+['Ariana’s Persian Kitchen','Palm Jumeirah','Persian',4,''],
+['Little Miss India','Palm Jumeirah','Indian',3,''],
+['Kyma','Palm Jumeirah','Greek',3,''],
+['Koko Bay','Palm Jumeirah','Balinese',3,''],
+['Ula','Palm Jumeirah','Mediterranean',3,''],
+['SAN Beach','Palm Jumeirah','Mediterranean',3,''],
+['Sushi Samba','Palm Jumeirah','Japanese fusion',4,''],
+['The Duck Hook','Palm Jumeirah','American',2,''],
+['Shimmers','Palm Jumeirah','Greek',3,''],
+['TERO by Chef Reif','Al Barsha, Dubai Hills & Meydan','Tasting menu',3,''],
+['Din Tai Fung','Al Barsha, Dubai Hills & Meydan','Taiwanese dumplings',2,''],
+['Al Khaima','Al Barsha, Dubai Hills & Meydan','Lebanese',2,''],
+['Slider Station','Al Barsha, Dubai Hills & Meydan','Burgers',1,''],
+['Meydan Grandstand Terrace','Al Barsha, Dubai Hills & Meydan','International',2,''],
+['Rasoi Ghar','Al Barsha, Dubai Hills & Meydan','Indian',1,''],
+['Mama’esh','Al Barsha, Dubai Hills & Meydan','Palestinian bakery',1,''],
+['Pickl','Al Barsha, Dubai Hills & Meydan','Burgers',1,''],
+['Kitchen Table','Al Barsha, Dubai Hills & Meydan','International',2,''],
+['Baker & Spice Dubai Hills','Al Barsha, Dubai Hills & Meydan','Organic',2,''],
+['Chatime','Al Barsha, Dubai Hills & Meydan','Bubble tea',1,''],
+['Fatafeat','Al Barsha, Dubai Hills & Meydan','Levantine',1,''],
+['Pierre’s TT','Al Seef, Festival City & Mirdif','French',3,''],
+['Aseelah','Al Seef, Festival City & Mirdif','Emirati',2,''],
+['Al Bandar Rotana Terrace','Al Seef, Festival City & Mirdif','Seafood',2,''],
+['Belgian Café','Al Seef, Festival City & Mirdif','European',2,''],
+['Bombay Bungalow','Al Seef, Festival City & Mirdif','Indian',2,''],
+['Tim Hortons Creek','Al Seef, Festival City & Mirdif','Café',1,''],
+['Freedom Pizza','Al Seef, Festival City & Mirdif','Pizza',1,''],
+['Ibn AlBahr','Al Seef, Festival City & Mirdif','Lebanese seafood',2,''],
+['Pai Thai','Madinat & Al Sufouh','Thai',3,''],
+['Zheng He’s','Madinat & Al Sufouh','Chinese',3,''],
+['Folly','Madinat & Al Sufouh','Modern European',3,''],
+['French Riviera','Madinat & Al Sufouh','French',3,''],
+['Il Borro Tuscan Bistro','Madinat & Al Sufouh','Tuscan',3,''],
+['Flamingo Room by tashas','Madinat & Al Sufouh','South African',3,''],
+['Mayabay','Madinat & Al Sufouh','Thai-Japanese',4,''],
+['Kayto','Madinat & Al Sufouh','Nikkei',3,''],
+['Trattoria Toscana','Madinat & Al Sufouh','Italian',2,''],
+['Perry & Blackwelder’s','Madinat & Al Sufouh','Smokehouse',2,''],
+['DRIFT Beach','Madinat & Al Sufouh','Mediterranean',4,''],
+['Jetty Lounge','Madinat & Al Sufouh','International',3,'']
 ];
-const AREAS=[['DIFC','DIFC'],['Palm','Palm|Atlantis|One&Only The Palm|West Palm|Nakheel'],
-  ['Downtown','Downtown|Burj Khalifa|Dubai Mall|Armani|Address Downtown|Za\u2019abeel'],
-  ['Madinat & Jumeirah','Jumeirah Al|Madinat|Burj Al Arab|Mina A|Jumeirah Bay|Jumeirah 1|Eden House|Wasl|Jumeirah\''],
-  ['Marina & Harbour','Marina|Harbour|Grosvenor|Bluewaters|Mina Seyahi|Nikki'],
-  ['Business Bay','Business Bay|SLS|Marquis|ME Dubai|Burj Daman|U-Bora'],
-  ['Elsewhere','.']];
-function areaOf(where){
-  for(const [name,pat] of AREAS){ if(name==='Elsewhere') continue;
-    if(new RegExp(pat,'i').test(where)) return name; }
-  return 'Elsewhere';
-}
-let restArea='All', restQuery='', restOnly='';
+const PRICE=[['','Any'],[1,'Cheap'],[2,'Middling'],[3,'Pricey'],[4,'Splurge']];
+const PRICE_LABEL={1:'under AED 75 a head',2:'AED 75–200 a head',3:'AED 200–450 a head',4:'AED 450+ a head'};
+const PRICE_MARK={1:'·',2:'··',3:'···',4:'····'};
+const AREAS=[...new Set(REST.map(r=>r[1]))].sort();
+const CUISINES=[...new Set(REST.map(r=>r[2]))].sort();
+let restArea='All', restQuery='', restOnly='', restPrice='';
+/* Instagram if we know the handle, an Instagram search if not, Google as a last resort. */
+const igUrl = r => r[4] ? 'https://www.instagram.com/'+r[4]+'/'
+  : 'https://www.instagram.com/explore/search/keyword/?q='+encodeURIComponent(r[0]+' dubai');
+const placeIg = name => 'https://www.instagram.com/explore/search/keyword/?q='+encodeURIComponent(name+' dubai');
+const placeWeb = (name,where) => 'https://www.google.com/search?q='+encodeURIComponent(name+' '+where);
+const mapUrl = q => 'https://www.google.com/maps/search/'+encodeURIComponent(q);
+const webUrl = r => 'https://www.google.com/search?q='+encodeURIComponent(r[0]+' Dubai '+r[1]);
+
 
 /* ══════════════════════════════════════════════════════════
    What do we eat — [cuisine, cook it, order it, go out for it]
@@ -2021,13 +2294,43 @@ const inSeason = d => d[3].includes(new Date().getMonth()+1);
 function fareNow(d){
   return inSeason(d) ? d[5] : Math.round(d[4]+(d[5]-d[4])*0.25);
 }
-let destRegion='All', destOnly='';
+let destRegion='All', destOnly='', whoTravels='both';
 
 
 /* ══════════════════════════════════════════════════════════
    Tonight's hour — one hour a night, in order, together
    ══════════════════════════════════════════════════════════ */
 const TRACKS = [
+ {id:'aqui', name:'An hour on Aqui', blurb:'Her business, one focused hour at a time, with you in the room.',
+  s:['Write down what Aqui actually sells, in one sentence','Who the customer is, specifically — name three real ones',
+     'The offer: what they get, what it costs, why that price','Where the customers come from now, honestly, and how many',
+     'One channel to go deep on, and why not the others','The website or profile: fix the first screen only',
+     'Photograph the products properly, one evening, good light','Write the ten posts you will need this month',
+     'Price everything out — cost, margin, what you actually keep','The boring admin: licence, bank, invoicing, one clean system',
+     'Talk to three customers and write down their exact words','Set one number to move this quarter, and how you will know',
+     'What could kill it in a year, and what to do about that now','The next twelve weeks on one page, with dates']},
+ {id:'build', name:'Building things together', blurb:'Make something that exists at the end of the hour.',
+  s:['Pick one problem in your own week worth solving','Sketch it on paper before touching a screen',
+     'The smallest version that would still be useful','Build the first screen and nothing else',
+     'Make it store something and survive a refresh','Show it to one other person and watch them use it',
+     'Fix the three things they stumbled on','Make it look like it was designed, not assembled',
+     'Put it online where you can both open it','Use it for a week and write down every annoyance',
+     'Fix the top three annoyances only','Decide: keep it, share it, or sell it',
+     'If sharing: the page that explains it in ten seconds','Pick the next thing and start again, faster']},
+ {id:'us', name:'The two of you', blurb:'The unglamorous work that makes a marriage easy instead of hard.',
+  s:['What does a good week look like for each of you? Write it down',
+     'Money: what we earn, owe, save, and who tracks what','How we each want to be told bad news',
+     'What the other person does that you have never thanked them for',
+     'The argument you keep having. Name the real thing underneath it',
+     'How we say sorry, and what actually helps afterwards',
+     'Family: what we each expect, and where the lines are',
+     'What we want the first five years to look like, specifically',
+     'Children: where you each are, honestly, with no persuading',
+     'Work versus home. What we protect and what we let go',
+     'The rituals worth keeping. Pick three and diarise them',
+     'What each of us needs when we are at our worst',
+     'Write down the marriage you want in one paragraph each',
+     'Read them to each other and pick one thing to start this week']},
  {id:'ar', name:'Levantine Arabic', blurb:'Syrian and Lebanese spoken Arabic — the kind people actually use.',
   s:['The alphabet, sounds first, shapes second','Greetings, and how to answer them without freezing',
      'Numbers 1–20, then prices','I want / I don\u2019t want / do you have',
@@ -2163,46 +2466,399 @@ const SAYINGS = [
 ['Do not dwell in the past, do not dream of the future. Concentrate on now.','Buddha'],
 ['Holding on to anger is like grasping a hot coal to throw at someone.','Buddha'],
 ['Peace comes from within. Do not seek it without.','Buddha'],
-['Just as a candle cannot burn without fire, we cannot live without a spiritual life.','Buddha'],
 ['Better than a thousand hollow words is one word that brings peace.','Buddha'],
 ['A jug fills drop by drop.','Buddha'],
+['Hatred is never ended by hatred, but by letting go.','Buddha'],
+['The mind is everything. What you think, you become.','Buddha'],
+['Three things cannot be long hidden: the sun, the moon, and the truth.','Buddha'],
+['No one saves us but ourselves. No one can and no one may.','Buddha'],
+['It is better to travel well than to arrive.','Buddha'],
+['Health is the greatest gift, contentment the greatest wealth.','Buddha'],
+['What we think, we become. What we feel, we attract.','Buddha'],
+['The tongue like a sharp knife kills without drawing blood.','Buddha'],
+['If you knew what I know about giving, you would not let one meal pass unshared.','Buddha'],
+['Work out your own salvation. Do not depend on others.','Buddha'],
+['There is no path to happiness. Happiness is the path.','Buddha'],
+['Give, even if you only have a little.','Buddha'],
+['Speak only when it improves upon the silence.','Buddha'],
+['The whole secret of existence is to have no fear.','Buddha'],
+['Just as rain breaks through a poorly thatched roof, craving enters an untended mind.','Buddha'],
+['Rain does not break through a well-thatched roof. Nor craving a settled mind.','Buddha'],
+['Irrigators guide water. Fletchers straighten arrows. The wise shape themselves.','Buddha'],
+['Long is the night to the sleepless, long the road to the weary.','Buddha'],
+['Better one day lived seeing clearly than a hundred lived blind.','Buddha'],
+['Look at the body as a bubble, the world as a mirage.','Buddha'],
+['Conquer yourself, and you have conquered more than an army.','Buddha'],
+['Do not underestimate a small good, saying it will come to nothing.','Buddha'],
+['A drop at a time, the water pot fills.','Buddha'],
+['The fault of others is easily seen. Our own is hard to look at.','Buddha'],
+['As a bee takes nectar and leaves the flower unharmed, so move through the world.','Buddha'],
+['Fear is born of attachment. Let go of attachment and where is fear?','Buddha'],
 ['The journey of a thousand miles begins beneath your feet.','Lao Tzu'],
 ['Nature does not hurry, yet everything is accomplished.','Lao Tzu'],
 ['Knowing others is intelligence. Knowing yourself is true wisdom.','Lao Tzu'],
 ['When I let go of what I am, I become what I might be.','Lao Tzu'],
 ['To the mind that is still, the whole universe surrenders.','Lao Tzu'],
+['The soft overcomes the hard. The gentle overcomes the rigid.','Lao Tzu'],
+['He who knows he has enough is rich.','Lao Tzu'],
+['Water is the softest thing, yet it wears away rock.','Lao Tzu'],
+['Do the difficult while it is still easy.','Lao Tzu'],
+['Act without striving and nothing is left undone.','Lao Tzu'],
+['Silence is a source of great strength.','Lao Tzu'],
+['A good traveller has no fixed plans and is not intent on arriving.','Lao Tzu'],
+['Care about what other people think and you will always be their prisoner.','Lao Tzu'],
+['The wise are not learned. The learned are not wise.','Lao Tzu'],
+['Great acts are made up of small deeds.','Lao Tzu'],
+['Stop thinking and end your problems.','Lao Tzu'],
+['Being deeply loved gives you strength. Loving deeply gives you courage.','Lao Tzu'],
+['Empty yourself of everything. Let the mind rest.','Lao Tzu'],
+['Fill your bowl to the brim and it will spill.','Lao Tzu'],
+['The tree that resists the storm breaks. The reed bends and lives.','Lao Tzu'],
+['To lead people, walk behind them.','Lao Tzu'],
+['When you are content to be simply yourself, everyone will respect you.','Lao Tzu'],
+['Anticipate the difficult by managing the easy.','Lao Tzu'],
+['The usefulness of a cup is in its emptiness.','Lao Tzu'],
+['He who stands on tiptoe does not stand firm.','Lao Tzu'],
 ['You have power over your mind, not outside events. Realise this, and you will find strength.','Marcus Aurelius'],
 ['The happiness of your life depends upon the quality of your thoughts.','Marcus Aurelius'],
 ['Waste no more time arguing what a good man should be. Be one.','Marcus Aurelius'],
 ['Very little is needed to make a happy life.','Marcus Aurelius'],
 ['If it is not right, do not do it. If it is not true, do not say it.','Marcus Aurelius'],
+['The best revenge is not to be like your enemy.','Marcus Aurelius'],
+['Confine yourself to the present.','Marcus Aurelius'],
+['Everything we hear is an opinion, not a fact.','Marcus Aurelius'],
+['The impediment to action advances action. What stands in the way becomes the way.','Marcus Aurelius'],
+['Loss is nothing but change, and change is nature’s delight.','Marcus Aurelius'],
+['Do every act of your life as though it were the last.','Marcus Aurelius'],
+['Ask yourself at every moment: is this necessary?','Marcus Aurelius'],
+['You could leave life right now. Let that determine what you do.','Marcus Aurelius'],
+['How much time he saves who does not look to see what his neighbour says.','Marcus Aurelius'],
+['Nowhere can a man find a quieter retreat than in his own soul.','Marcus Aurelius'],
+['Choose not to be harmed and you will not feel harmed.','Marcus Aurelius'],
+['Reject your sense of injury and the injury itself disappears.','Marcus Aurelius'],
+['When you wake, tell yourself: I am rising to do the work of a human being.','Marcus Aurelius'],
+['Look well into thyself. There is a source of strength that will always spring up.','Marcus Aurelius'],
+['Accept the things to which fate binds you.','Marcus Aurelius'],
+['The universe is change. Our life is what our thoughts make it.','Marcus Aurelius'],
+['Be tolerant with others and strict with yourself.','Marcus Aurelius'],
+['Dwell on the beauty of life. Watch the stars, and see yourself running with them.','Marcus Aurelius'],
+['It is not death a man should fear, but never beginning to live.','Marcus Aurelius'],
+['Think of yourself as dead. You have lived your life. Now take what is left.','Marcus Aurelius'],
 ['We suffer more often in imagination than in reality.','Seneca'],
-['Every new beginning comes from some other beginning\u2019s end.','Seneca'],
+['Every new beginning comes from some other beginning’s end.','Seneca'],
 ['It is not that we have a short time to live, but that we waste much of it.','Seneca'],
 ['He who is brave is free.','Seneca'],
+['Luck is what happens when preparation meets opportunity.','Seneca'],
+['Begin at once to live, and count each day as a separate life.','Seneca'],
+['While we wait for life, life passes.','Seneca'],
+['Difficulties strengthen the mind, as labour does the body.','Seneca'],
+['It is not the man who has too little, but the man who craves more, that is poor.','Seneca'],
+['No person has the power to have everything they want.','Seneca'],
+['The greatest obstacle to living is expectancy, which hangs upon tomorrow.','Seneca'],
+['Wherever there is a human being, there is an opportunity for kindness.','Seneca'],
+['As long as you live, keep learning how to live.','Seneca'],
+['A gem cannot be polished without friction.','Seneca'],
+['True happiness is to enjoy the present, without anxious dependence on the future.','Seneca'],
+['Nothing is burdensome if taken lightly.','Seneca'],
+['We are more often frightened than hurt.','Seneca'],
+['Associate with those who will make a better man of you.','Seneca'],
+['It is a rough road that leads to the heights of greatness.','Seneca'],
+['The mind that is anxious about the future is miserable.','Seneca'],
+['Hang on to your youthful enthusiasms. You will be able to use them better when older.','Seneca'],
+['Sometimes even to live is an act of courage.','Seneca'],
 ['It is not what happens to you, but how you react to it that matters.','Epictetus'],
 ['Wealth consists not in having great possessions, but in having few wants.','Epictetus'],
 ['First say to yourself what you would be, then do what you have to do.','Epictetus'],
+['Make the best use of what is in your power, and take the rest as it happens.','Epictetus'],
+['We have two ears and one mouth, so that we can listen twice as much as we speak.','Epictetus'],
+['No man is free who is not master of himself.','Epictetus'],
+['Do not explain your philosophy. Embody it.','Epictetus'],
+['Seek not that things happen as you wish, but wish them as they are.','Epictetus'],
+['He is a wise man who does not grieve for what he has not.','Epictetus'],
+['Any person capable of angering you becomes your master.','Epictetus'],
+['Circumstances do not make the man. They reveal him to himself.','Epictetus'],
+['Only the educated are free.','Epictetus'],
+['If you want to improve, be content to be thought foolish.','Epictetus'],
+['It is impossible to learn what you think you already know.','Epictetus'],
+['Freedom is not achieved by satisfying desire, but by removing it.','Epictetus'],
+['Attach yourself to what is spiritually superior, regardless of what others think.','Epictetus'],
+['Keep your attention on what you intend, not on what you fear.','Epictetus'],
+['First learn the meaning of what you say, then speak.','Epictetus'],
+['Nothing great is created suddenly, any more than a bunch of grapes.','Epictetus'],
+['Know first who you are, and then adorn yourself accordingly.','Epictetus'],
 ['The wound is the place where the light enters you.','Rumi'],
 ['Yesterday I was clever, so I wanted to change the world. Today I am wise, so I am changing myself.','Rumi'],
 ['Set your life on fire. Seek those who fan your flames.','Rumi'],
 ['Silence is the language of God; all else is poor translation.','Rumi'],
-['Even after all this time, the sun never says to the earth, you owe me.','Hafiz'],
-['Sitting quietly, doing nothing, spring comes, and the grass grows by itself.','Basho'],
-['Do not seek to follow in the footsteps of the wise. Seek what they sought.','Basho'],
-['To study the self is to forget the self.','Dogen'],
-['If you cannot find the truth right where you are, where else do you expect to find it?','Dogen'],
+['Wherever you stand, be the soul of that place.','Rumi'],
+['Let yourself be silently drawn by the strange pull of what you really love.','Rumi'],
+['What you seek is seeking you.','Rumi'],
+['Do not be satisfied with stories of how others have lived. Unfold your own myth.','Rumi'],
+['Sell your cleverness and buy bewilderment.','Rumi'],
+['Out beyond ideas of wrongdoing and rightdoing, there is a field. I will meet you there.','Rumi'],
+['You were born with wings. Why prefer to crawl?','Rumi'],
+['The quieter you become, the more you can hear.','Rumi'],
+['Everything in the universe is within you. Ask all from yourself.','Rumi'],
+['Raise your words, not your voice. It is rain that grows flowers, not thunder.','Rumi'],
+['When you do things from your soul, you feel a river moving in you, a joy.','Rumi'],
+['Do not grieve. Anything you lose comes round in another form.','Rumi'],
+['Be like a tree and let the dead leaves drop.','Rumi'],
+['Only from the heart can you touch the sky.','Rumi'],
+['The garden of the world has no limits, except in your mind.','Rumi'],
+['There is a voice that does not use words. Listen.','Rumi'],
+['Travel brings power and love back into your life.','Rumi'],
+['Start a huge, foolish project. It makes absolutely no difference what people think.','Rumi'],
+['Live life as if everything is rigged in your favour.','Rumi'],
+['The soul has been given its own ears to hear things the mind does not understand.','Rumi'],
+['Patience is not sitting and waiting. It is foreseeing.','Rumi'],
 ['It does not matter how slowly you go as long as you do not stop.','Confucius'],
 ['The man who moves a mountain begins by carrying away small stones.','Confucius'],
 ['When it is obvious the goals cannot be reached, adjust the actions.','Confucius'],
+['Real knowledge is to know the extent of one’s ignorance.','Confucius'],
+['Everything has beauty, but not everyone sees it.','Confucius'],
+['Our greatest glory is not in never falling, but in rising every time we fall.','Confucius'],
+['He who learns but does not think is lost. He who thinks but does not learn is in danger.','Confucius'],
+['To see what is right and not do it is want of courage.','Confucius'],
+['Study the past if you would define the future.','Confucius'],
+['Silence is a true friend who never betrays.','Confucius'],
+['When anger rises, think of the consequences.','Confucius'],
+['The superior man is modest in speech but exceeds in action.','Confucius'],
+['Wherever you go, go with all your heart.','Confucius'],
+['Choose a job you love and you will never have to work a day.','Confucius'],
+['Before you embark on a journey of revenge, dig two graves.','Confucius'],
+['Life is really simple, but we insist on making it complicated.','Confucius'],
+['Hold faithfulness and sincerity as first principles.','Confucius'],
+['The will to win is nothing without the will to prepare.','Confucius'],
 ['Flow with whatever may happen and let your mind be free.','Zhuangzi'],
-['No man ever steps in the same river twice.','Heraclitus'],
+['Happiness is the absence of striving for happiness.','Zhuangzi'],
+['The perfect man uses his mind like a mirror. It grasps nothing, refuses nothing.','Zhuangzi'],
+['A frog in a well cannot be talked to about the sea.','Zhuangzi'],
+['Great knowledge sees all in one. Small knowledge breaks down into the many.','Zhuangzi'],
+['When there is no more separation between this and that, it is called the still-point.','Zhuangzi'],
+['Do not seek fame. Do not make plans. Do not be absorbed by activities.','Zhuangzi'],
+['The fish trap exists because of the fish. Once you have the fish, forget the trap.','Zhuangzi'],
+['Rewards and punishments are the lowest form of education.','Zhuangzi'],
+['He who does not know the pleasure of the fish does not know the fish.','Zhuangzi'],
+['Life comes and goes. What is there to grasp?','Zhuangzi'],
+['The still mind of the sage is the mirror of heaven and earth.','Zhuangzi'],
 ['Wherever you are, be there totally.','Zen saying'],
 ['Before enlightenment, chop wood, carry water. After enlightenment, chop wood, carry water.','Zen saying'],
 ['The obstacle is the path.','Zen saying'],
+['Sitting quietly, doing nothing, spring comes, and the grass grows by itself.','Zen saying'],
+['When walking, walk. When eating, eat.','Zen saying'],
+['Let go, or be dragged.','Zen saying'],
+['The pine teaches silence, the rock teaches stillness.','Zen saying'],
+['If you understand, things are just as they are. If you do not understand, things are just as they are.','Zen saying'],
+['Not knowing is most intimate.','Zen saying'],
+['Nothing is hidden. It has always been clear.','Zen saying'],
+['Move and the way will open.','Zen saying'],
+['A flower falls even though we love it. A weed grows even though we do not.','Zen saying'],
+['You cannot step twice into the same river, nor sit twice in the same silence.','Zen saying'],
+['The bird does not sing because it has an answer. It sings because it has a song.','Zen saying'],
+['Muddy water is best cleared by leaving it alone.','Zen saying'],
+['When the student is ready, the teacher appears.','Zen saying'],
+['Sit. Breathe. That is the whole instruction.','Zen saying'],
+['One moment of complete attention is worth a year of good intentions.','Zen saying'],
+['Everything the same, everything distinct.','Zen saying'],
+['To follow the path, look to the master, follow the master, walk with the master, be the master.','Zen saying'],
+['Do not seek to follow in the footsteps of the wise. Seek what they sought.','Basho'],
+['Every day is a journey, and the journey itself is home.','Basho'],
+['The moon and sun are travellers through eternity.','Basho'],
+['Sitting quietly, the old pond. A frog jumps in. The sound of water.','Basho'],
+['Do not imitate me. It is as boring as two halves of a melon.','Basho'],
+['A field of cotton, as if the moon had flowered.','Basho'],
+['The temple bell stops, but the sound keeps coming out of the flowers.','Basho'],
+['Along this road goes no one, this autumn evening.','Basho'],
+['To study the self is to forget the self.','Dogen'],
+['If you cannot find the truth right where you are, where else do you expect to find it?','Dogen'],
+['Life is one continuous mistake.','Dogen'],
+['A zen master’s life is one continuous error, corrected continuously.','Dogen'],
+['To be enlightened is to be intimate with all things.','Dogen'],
+['Do not think you will necessarily be aware of your own enlightenment.','Dogen'],
+['The moon does not get wet, nor is the water broken.','Dogen'],
+['Sit and let the ten thousand things return to their source.','Dogen'],
+['Time is not separate from you.','Dogen'],
+['When you find your place where you are, practice occurs.','Dogen'],
+['Even after all this time, the sun never says to the earth, you owe me.','Hafiz'],
+['Fear is the cheapest room in the house. I would like to see you in better living conditions.','Hafiz'],
+['The words you speak become the house you live in.','Hafiz'],
+['Your heart and my heart are very very old friends.','Hafiz'],
+['Stay close to anything that makes you glad you are alive.','Hafiz'],
+['The place where you are right now, God circled on a map for you.','Hafiz'],
+['What we speak becomes the house we live in.','Hafiz'],
+['Now is the time to know that all you do is sacred.','Hafiz'],
+['I wish I could show you the astonishing light of your own being.','Hafiz'],
+['Ever since happiness heard your name, it has been running through the streets to find you.','Hafiz'],
+['Have patience. All things are difficult before they become easy.','Saadi'],
+['A traveller without observation is a bird without wings.','Saadi'],
+['The rose and the thorn, sorrow and gladness, are linked together.','Saadi'],
+['Whatever is produced in haste goes easily to waste.','Saadi'],
+['Human beings are members of a whole, created from one essence.','Saadi'],
+['A wise man among the ignorant is as a beautiful girl among the blind.','Saadi'],
+['Better a lie that heals than a truth that wounds.','Saadi'],
+['The remedy against want is to moderate your desires.','Saadi'],
 ['Sit. Rest. Work. Alone with yourself, never weary.','Kabir'],
-['Wherever you stand, be the soul of that place.','Rumi'],
-['Let yourself be silently drawn by the strange pull of what you really love.','Rumi']
+['Wherever you are is the entry point.','Kabir'],
+['The river that flows in you also flows in me.','Kabir'],
+['Do not go to the garden of flowers. In your body the garden is blooming.','Kabir'],
+['If you have not lived through something, it is not true.','Kabir'],
+['Look at you, wandering, thirsty, with water all around.','Kabir'],
+['The moon shines in my body, but my blind eyes cannot see it.','Kabir'],
+['Be strong and enter your own body. There you have a solid place for your feet.','Kabir'],
+['No man ever steps in the same river twice.','Heraclitus'],
+['Change is the only constant.','Heraclitus'],
+['Character is destiny.','Heraclitus'],
+['Much learning does not teach understanding.','Heraclitus'],
+['The way up and the way down are one and the same.','Heraclitus'],
+['Big results require big ambitions.','Heraclitus'],
+['A hidden connection is stronger than an obvious one.','Heraclitus'],
+['Nothing endures but change.','Heraclitus'],
+['Do not spoil what you have by desiring what you have not.','Epicurus'],
+['Not what we have but what we enjoy constitutes our abundance.','Epicurus'],
+['He who is not satisfied with a little is satisfied with nothing.','Epicurus'],
+['The greater the difficulty, the more glory in surmounting it.','Epicurus'],
+['It is not so much our friends’ help that helps us as the confidence of their help.','Epicurus'],
+['Of all the means to secure happiness, the greatest is the acquisition of friends.','Epicurus'],
+['Nothing is enough for the man to whom enough is too little.','Epicurus'],
+['Be grateful for what you have, and you will find you have enough.','Epicurus'],
+['Never go to excess, but let moderation be your guide.','Cicero'],
+['A room without books is like a body without a soul.','Cicero'],
+['The life given us by nature is short, but the memory of a well-spent life is eternal.','Cicero'],
+['Gratitude is not only the greatest of virtues, but the parent of all others.','Cicero'],
+['While there is life, there is hope.','Cicero'],
+['To be ignorant of what happened before you were born is to remain always a child.','Cicero'],
+['The mind is not a vessel to be filled but a fire to be kindled.','Plutarch'],
+['What we achieve inwardly will change outer reality.','Plutarch'],
+['Know how to listen and you will profit even from those who talk badly.','Plutarch'],
+['Character is long-standing habit.','Plutarch'],
+['Perseverance is more prevailing than violence.','Plutarch'],
+['Time is the wisest counsellor of all.','Plutarch'],
+['You have the right to work, but never to the fruit of the work.','Bhagavad Gita'],
+['Set thy heart upon thy work, but never on its reward.','Bhagavad Gita'],
+['A person can rise through the efforts of their own mind.','Bhagavad Gita'],
+['The mind is restless and difficult to restrain, but it is subdued by practice.','Bhagavad Gita'],
+['Perform your obligatory duty, because action is better than inaction.','Bhagavad Gita'],
+['Change is the law of the universe.','Bhagavad Gita'],
+['When meditation is mastered, the mind is unwavering like the flame of a lamp in a windless place.','Bhagavad Gita'],
+['There is neither this world nor the world beyond for one who doubts.','Bhagavad Gita'],
+['The soul is neither born nor does it ever die.','Bhagavad Gita'],
+['Whatever happened, happened for the good.','Bhagavad Gita'],
+['You are what your deepest desire is.','Upanishads'],
+['As is your desire, so is your will. As is your will, so is your deed.','Upanishads'],
+['From the unreal lead me to the real. From darkness lead me to light.','Upanishads'],
+['The knot of the heart is loosened, all doubts are dispelled.','Upanishads'],
+['When the five senses are stilled, and the mind is still, that is the highest state.','Upanishads'],
+['He who sees all beings in himself and himself in all beings never turns away.','Upanishads'],
+['Lead me from death to immortality.','Upanishads'],
+['The self is hidden in the hearts of all, as butter lies hidden in cream.','Upanishads'],
+['To everything there is a season, and a time to every purpose under heaven.','Ecclesiastes'],
+['There is nothing new under the sun.','Ecclesiastes'],
+['Better is a handful with quietness than both hands full with striving.','Ecclesiastes'],
+['Two are better than one, because they have a good reward for their labour.','Ecclesiastes'],
+['Cast thy bread upon the waters, for thou shalt find it after many days.','Ecclesiastes'],
+['Whatsoever thy hand findeth to do, do it with thy might.','Ecclesiastes'],
+['The race is not to the swift, nor the battle to the strong.','Ecclesiastes'],
+['A living dog is better than a dead lion.','Ecclesiastes'],
+['Slow and steady wins the race.','Aesop'],
+['Little by little does the trick.','Aesop'],
+['No act of kindness, however small, is ever wasted.','Aesop'],
+['It is easy to despise what you cannot get.','Aesop'],
+['A crust eaten in peace is better than a banquet in anxiety.','Aesop'],
+['We hang the petty thieves and appoint the great ones to office.','Aesop'],
+['Do nothing which is of no use.','Miyamoto Musashi'],
+['Think lightly of yourself and deeply of the world.','Miyamoto Musashi'],
+['Perceive that which cannot be seen with the eye.','Miyamoto Musashi'],
+['Do not regret what you have done.','Miyamoto Musashi'],
+['Accept everything just the way it is.','Miyamoto Musashi'],
+['You should not have any special fondness for a particular weapon, or anything else.','Miyamoto Musashi'],
+['The thief left it behind: the moon at the window.','Ryokan'],
+['Too lazy to be ambitious, I let the world take care of itself.','Ryokan'],
+['My hut lies in the middle of a dense forest. Every year the ivy grows longer.','Ryokan'],
+['Who says my poems are poems? They are simply what I felt.','Ryokan'],
+['If someone asks my abode, I reply: the east edge of the Milky Way.','Ryokan'],
+['Nothing satisfies some appetites, but simple things bring joy to a peaceful heart.','Ryokan'],
+['All the happiness in the world comes from wishing others to be happy.','Shantideva'],
+['If a problem can be solved, why worry? If it cannot, what is the use of worrying?','Shantideva'],
+['To cover the earth in leather, or simply to wear shoes.','Shantideva'],
+['Whatever joy there is in this world comes from desiring others to be happy.','Shantideva'],
+['Anger destroys in a moment what patience built over years.','Shantideva'],
+['The mind is like a wild elephant. Tie it with the rope of mindfulness.','Shantideva'],
+['The great man is he who does not lose his child’s heart.','Mencius'],
+['Friendship is one mind in two bodies.','Mencius'],
+['Never has a man who has bent himself been able to make others straight.','Mencius'],
+['The way of truth is like a great road. It is not difficult to know.','Mencius'],
+['A trail through the mountains, if used, becomes a path in a short time.','Mencius'],
+['The tendency of man’s nature to good is like the tendency of water to flow downwards.','Mencius'],
+['Fall down seven times, stand up eight.','Japanese proverb'],
+['Even monkeys fall from trees.','Japanese proverb'],
+['The nail that sticks out gets hammered down.','Japanese proverb'],
+['Vision without action is a daydream. Action without vision is a nightmare.','Japanese proverb'],
+['Do not put off until tomorrow what you can do today.','Japanese proverb'],
+['One kind word can warm three winter months.','Japanese proverb'],
+['The frog in the well knows nothing of the great ocean.','Japanese proverb'],
+['If you believe everything you read, better not read.','Japanese proverb'],
+['Time spent laughing is time spent with the gods.','Japanese proverb'],
+['A wise man hears one and understands ten.','Japanese proverb'],
+['The best time to plant a tree was twenty years ago. The second best time is now.','Chinese proverb'],
+['A single conversation with a wise man is better than ten years of study.','Chinese proverb'],
+['Tension is who you think you should be. Relaxation is who you are.','Chinese proverb'],
+['Be not afraid of growing slowly. Be afraid only of standing still.','Chinese proverb'],
+['A gem is not polished without rubbing, nor a man perfected without trials.','Chinese proverb'],
+['Talk does not cook rice.','Chinese proverb'],
+['Dig the well before you are thirsty.','Chinese proverb'],
+['He who returns from a journey is not the same as he who left.','Chinese proverb'],
+['One joy scatters a hundred griefs.','Chinese proverb'],
+['A journey is best measured in friends, not in miles.','Chinese proverb'],
+['Ask the experienced rather than the learned.','Arabic proverb'],
+['The wound of words is worse than the wound of swords.','Arabic proverb'],
+['He who has health has hope, and he who has hope has everything.','Arabic proverb'],
+['A book is a garden carried in the pocket.','Arabic proverb'],
+['Patience is the key to relief.','Arabic proverb'],
+['Every sun has to set.','Arabic proverb'],
+['The dogs bark, but the caravan moves on.','Arabic proverb'],
+['Days are like camels. Some carry you, some you carry.','Arabic proverb'],
+['This too shall pass.','Persian proverb'],
+['Drop by drop, a river is made.','Persian proverb'],
+['A stone thrown at the right time is better than gold given at the wrong time.','Persian proverb'],
+['The rose has thorns only for those who would gather it.','Persian proverb'],
+['A friend is one soul in two bodies.','Persian proverb'],
+['What comes from the heart reaches the heart.','Persian proverb'],
+['Go confidently in the direction of your dreams. Live the life you have imagined.','Thoreau'],
+['It is not enough to be busy. The question is: what are we busy about?','Thoreau'],
+['Simplify, simplify.','Thoreau'],
+['I went to the woods because I wished to live deliberately.','Thoreau'],
+['Not until we are lost do we begin to understand ourselves.','Thoreau'],
+['The price of anything is the amount of life you exchange for it.','Thoreau'],
+['Live in each season as it passes.','Thoreau'],
+['Things do not change. We change.','Thoreau'],
+['What lies behind us and what lies before us are tiny matters compared to what lies within us.','Emerson'],
+['Finish each day and be done with it. You have done what you could.','Emerson'],
+['The only person you are destined to become is the person you decide to be.','Emerson'],
+['Adopt the pace of nature. Her secret is patience.','Emerson'],
+['Do not go where the path may lead. Go instead where there is no path.','Emerson'],
+['To be yourself in a world constantly trying to make you something else is the greatest accomplishment.','Emerson'],
+['Nothing great was ever achieved without enthusiasm.','Emerson'],
+['The invariable mark of wisdom is to see the miraculous in the common.','Emerson'],
+['My life has been full of terrible misfortunes, most of which never happened.','Montaigne'],
+['The greatest thing in the world is to know how to belong to oneself.','Montaigne'],
+['There is no conversation more boring than the one where everybody agrees.','Montaigne'],
+['He who fears he shall suffer, already suffers what he fears.','Montaigne'],
+['The most certain sign of wisdom is cheerfulness.','Montaigne'],
+['Nothing fixes a thing so intensely in the memory as the wish to forget it.','Montaigne'],
+['The universe is nothing but a great symbol.','Ibn Arabi'],
+['My heart has become capable of every form.','Ibn Arabi'],
+['Do not attach yourself to any particular creed exclusively.','Ibn Arabi'],
+['When my Beloved appears, with what eye do I see Him? With His eye, not mine.','Ibn Arabi'],
+['Knowledge without action is madness, and action without knowledge is void.','Al-Ghazali'],
+['Declare your jihad on thirteen enemies you cannot see: egoism, arrogance, conceit.','Al-Ghazali'],
+['To get what you love, you must first be patient with what you hate.','Al-Ghazali'],
+['The pleasures of this world are like a dream of the sleeper.','Al-Ghazali'],
+['A soft answer turneth away wrath.','Solomon'],
+['Where there is no vision, the people perish.','Solomon'],
+['Better is a dinner of herbs where love is, than a stalled ox and hatred with it.','Solomon'],
+['He that is slow to anger is better than the mighty.','Solomon'],
+['As iron sharpeneth iron, so a man sharpeneth the countenance of his friend.','Solomon'],
+['Hope deferred maketh the heart sick, but desire fulfilled is a tree of life.','Solomon']
 ];
 
 const FILTERS = {
@@ -2486,7 +3142,166 @@ const Sound = {
     master.gain.linearRampToValueAtTime(+(Safe.get('lp.vol')||0.5), ctx.currentTime+1.6);
     master.connect(ctx.destination);
     this.master=master; this.nodes=[];
+    this.playing=kind;          /* must be set BEFORE any repeating voice starts */
     const keep=n=>{ this.nodes.push(n); return n; };
+
+    /* shared building blocks */
+    const noise=(type)=>keep(this.noise(type));
+    const band=(src,type,freq,q)=>{ const f=ctx.createBiquadFilter();
+      f.type=type; f.frequency.value=freq; if(q) f.Q.value=q; src.connect(f); return f; };
+    const wobble=(target,rate,depth,base)=>{ const l=keep(ctx.createOscillator());
+      l.frequency.value=rate; const g=ctx.createGain(); g.gain.value=depth;
+      l.connect(g); g.connect(target); l.start(); if(base!==undefined) target.value=base; };
+    /* one short pitched event — used by chimes, crickets, drips and fire */
+    const ping=(freq,when,dur,vol,type)=>{
+      const o=ctx.createOscillator(), g=ctx.createGain();
+      o.type=type||'sine'; o.frequency.value=freq;
+      g.gain.setValueAtTime(0,when);
+      g.gain.linearRampToValueAtTime(vol, when+0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, when+dur);
+      o.connect(g); g.connect(master); o.start(when); o.stop(when+dur+0.05);
+    };
+    const loop=(fn,ms)=>{ const tick=()=>{ if(this.playing!==kind) return;
+      fn(); this.timer=setTimeout(tick, typeof ms==='function'?ms():ms); }; tick(); };
+
+    if(kind==='forest'){
+      const src=noise('brown');
+      const leaves=band(src,'bandpass',900,0.7);
+      const g=ctx.createGain(); g.gain.value=0.5;
+      wobble(g.gain, 0.07, 0.22, 0.5);
+      leaves.connect(g); g.connect(master); src.start();
+      const PENT=[1318,1567,1760,2093,2349];
+      loop(()=>{ const t=ctx.currentTime;
+        const n=1+Math.floor(Math.random()*3);
+        for(let i=0;i<n;i++){
+          const f=PENT[Math.floor(Math.random()*PENT.length)]*(0.98+Math.random()*0.05);
+          ping(f, t+i*0.11+Math.random()*0.06, 0.14+Math.random()*0.1, 0.05, 'sine');
+        }
+      }, ()=>1800+Math.random()*3600);
+    }
+    if(kind==='stream'){
+      const src=noise('white');
+      const hp=band(src,'highpass',700);
+      const bp=band(hp,'bandpass',1600,0.6);
+      const g=ctx.createGain(); g.gain.value=0.42;
+      wobble(g.gain, 0.5, 0.1, 0.42);
+      wobble(bp.frequency, 0.23, 380, 1600);
+      bp.connect(g); g.connect(master); src.start();
+    }
+    if(kind==='wind'){
+      const src=noise('brown');
+      const bp=band(src,'bandpass',320,1.6);
+      const g=ctx.createGain(); g.gain.value=0.5;
+      wobble(g.gain, 0.045, 0.34, 0.5);
+      wobble(bp.frequency, 0.035, 190, 330);
+      bp.connect(g); g.connect(master); src.start();
+    }
+    if(kind==='sand'){
+      /* desert at night: a low bed of moving air, nothing else */
+      const src=noise('brown');
+      const lp=band(src,'lowpass',260);
+      const g=ctx.createGain(); g.gain.value=0.55;
+      wobble(g.gain, 0.028, 0.2, 0.55);
+      wobble(lp.frequency, 0.02, 110, 250);
+      lp.connect(g); g.connect(master); src.start();
+    }
+    if(kind==='fire'){
+      /* The pops were pitched tones, which is why it sounded like buttons.
+         A crackle is a very short burst of filtered noise, not a note. */
+      const src=noise('brown');
+      const lp=band(src,'lowpass',380);
+      const g=ctx.createGain(); g.gain.value=0.4;
+      wobble(g.gain, 0.12, 0.1, 0.4);
+      lp.connect(g); g.connect(master); src.start();
+      const hiss=noise('white');
+      const hb=band(hiss,'bandpass',2600,0.8);
+      const hg=ctx.createGain(); hg.gain.value=0.05;
+      hb.connect(hg); hg.connect(master); hiss.start();
+      const crack=(when,vol)=>{
+        const len=Math.floor(ctx.sampleRate*0.05);
+        const buf=ctx.createBuffer(1,len,ctx.sampleRate), d=buf.getChannelData(0);
+        for(let i=0;i<len;i++){
+          const env=Math.pow(1-i/len, 7);
+          d[i]=(Math.random()*2-1)*env;
+        }
+        const b=ctx.createBufferSource(); b.buffer=buf;
+        const f=ctx.createBiquadFilter(); f.type='bandpass';
+        f.frequency.value=900+Math.random()*2600; f.Q.value=1.2;
+        const cg=ctx.createGain(); cg.gain.value=vol;
+        b.connect(f); f.connect(cg); cg.connect(master);
+        b.start(when); b.stop(when+0.08);
+      };
+      loop(()=>{ const t=ctx.currentTime;
+        const n=1+Math.floor(Math.random()*4);
+        for(let i=0;i<n;i++) crack(t+Math.random()*0.45, 0.10+Math.random()*0.22);
+      }, ()=>120+Math.random()*420);
+    }
+    if(kind==='crickets'){
+      const src=noise('brown');
+      const lp=band(src,'lowpass',180);
+      const g=ctx.createGain(); g.gain.value=0.3;
+      lp.connect(g); g.connect(master); src.start();
+      loop(()=>{ const t=ctx.currentTime;
+        const base=4200+Math.random()*900;
+        for(let i=0;i<3;i++) ping(base, t+i*0.055, 0.035, 0.045, 'square');
+      }, ()=>420+Math.random()*700);
+    }
+    if(kind==='chimes'){
+      const src=noise('brown');
+      const lp=band(src,'lowpass',200);
+      const g=ctx.createGain(); g.gain.value=0.22;
+      lp.connect(g); g.connect(master); src.start();
+      const root=hz()<200?hz()*2:hz();
+      const RATIO=[1,9/8,5/4,3/2,5/3,2];
+      loop(()=>{ const t=ctx.currentTime;
+        const n=1+Math.floor(Math.random()*3);
+        for(let i=0;i<n;i++){
+          const f=root*RATIO[Math.floor(Math.random()*RATIO.length)]*(Math.random()<0.3?2:1);
+          ping(f, t+i*0.22+Math.random()*0.15, 2.6+Math.random()*1.6, 0.11, 'sine');
+        }
+      }, ()=>2600+Math.random()*5200);
+    }
+    if(kind==='storm'){
+      const src=noise('white');
+      const hp=band(src,'highpass',800);
+      const g=ctx.createGain(); g.gain.value=0.34;
+      hp.connect(g); g.connect(master); src.start();
+      const rumble=noise('brown');
+      const rl=band(rumble,'lowpass',110);
+      const rg=ctx.createGain(); rg.gain.value=0.0001;
+      rl.connect(rg); rg.connect(master); rumble.start();
+      loop(()=>{ const t=ctx.currentTime;
+        rg.gain.cancelScheduledValues(t);
+        rg.gain.setValueAtTime(0.0001,t);
+        rg.gain.exponentialRampToValueAtTime(0.5+Math.random()*0.4, t+0.5+Math.random());
+        rg.gain.exponentialRampToValueAtTime(0.0001, t+4+Math.random()*3);
+      }, ()=>9000+Math.random()*22000);
+    }
+    if(kind==='drips'){
+      const src=noise('brown');
+      const lp=band(src,'lowpass',150);
+      const g=ctx.createGain(); g.gain.value=0.2;
+      lp.connect(g); g.connect(master); src.start();
+      loop(()=>{ const t=ctx.currentTime;
+        const f=700+Math.random()*900;
+        ping(f, t, 0.5, 0.13, 'sine');
+        ping(f*2.02, t+0.005, 0.22, 0.05, 'sine');
+      }, ()=>1400+Math.random()*4200);
+    }
+    if(kind==='hum'){
+      /* a room tone: two very low tones a hair apart, beating slowly */
+      const base=Math.min(hz(), 90);
+      [[1,0.26],[1.008,0.26],[2,0.06]].forEach(([m,v],i)=>{
+        const o=keep(ctx.createOscillator());
+        o.type='sine'; o.frequency.value=base*m;
+        const g=ctx.createGain(); g.gain.value=v;
+        o.connect(g); g.connect(master); o.start();
+      });
+      const air=noise('brown');
+      const lp=band(air,'lowpass',200);
+      const ag=ctx.createGain(); ag.gain.value=0.16;
+      lp.connect(ag); ag.connect(master); air.start();
+    }
 
     if(kind==='ocean' || kind==='rain'){
       const src=keep(this.noise(kind==='ocean'?'brown':'white'));
@@ -2529,15 +3344,14 @@ const Sound = {
       };
       strike();
     }
-    this.playing=kind;
     if(this.silentSwitchHint===undefined && /iPad|iPhone|iPod/.test(navigator.userAgent||'')){
       this.silentSwitchHint=true;
       setTimeout(()=>toast('No sound? Check the silent switch on the side of the phone'), 1400);
     }
-    render();
+    paintSound();
   },
   stop(){
-    clearTimeout(this.timer);
+    clearTimeout(this.timer); this.timer=null;
     if(this.master && this.ctx){
       try{
         this.master.gain.cancelScheduledValues(this.ctx.currentTime);
@@ -2570,9 +3384,75 @@ const TONES=[
  [963,'963 Hz','The highest here — thin, keep it quiet']
 ];
 const hz = ()=> +(Safe.get('lp.hz')||136.1);
-const SOUNDS=[['ocean','Ocean','a slow swell'],['rain','Rain','steady, no thunder'],
-  ['drone','Drone','one low held note'],['bowl','Bowl','a strike every twelve seconds']];
-let sayingIdx = null;
+/* Repaints just the sound rows. A full render() rebuilds the page and replays
+   its entrance animation, which reads as a flash every time you tap a sound. */
+function renderTones(){
+  const box=$('#tonePick'); if(!box) return;
+  box.querySelectorAll('[data-act="tone"]').forEach(b=>
+    b.setAttribute('aria-pressed', +b.dataset.v===hz()));
+  const note=box.querySelector('.f-hint');
+  if(note) note.textContent=(TONES.find(x=>x[0]===hz())||TONES[0])[2]+
+    '. These numbers come from various traditions and there is no clinical evidence they do anything in '+
+    'themselves \u2014 pick whichever you find pleasant to sit inside. Above 600 Hz, keep the volume low.';
+}
+function paintSound(){
+  document.querySelectorAll('[data-act="sound"]').forEach(row=>{
+    const on = row.dataset.k===Sound.playing;
+    const c = row.querySelector('.check');
+    if(c) c.classList.toggle('on', on);
+  });
+  const lbl=$('#soundNow'); if(lbl) lbl.textContent = Sound.playing || 'off';
+  const stop=$('#stopSound');
+  if(stop){ stop.style.display = Sound.playing ? '' : 'none';
+    stop.dataset.k = Sound.playing || ''; }
+}
+const SOUNDS=[
+ ['ocean','Ocean','a slow swell on a long beach'],
+ ['rain','Rain','steady, no thunder'],
+ ['storm','Distant storm','rain, with thunder a long way off'],
+ ['stream','Stream','shallow water over stones'],
+ ['forest','Forest','leaves, and birds now and then'],
+ ['wind','Wind','through something with branches'],
+ ['sand','Desert','low moving air, and nothing else'],
+ ['fire','Fire','a small one, crackling'],
+ ['crickets','Night','crickets, and the hum underneath'],
+ ['drips','Cave','slow water falling somewhere'],
+ ['chimes','Chimes','a few notes, unhurried'],
+ ['bowl','Singing bowl','a strike every twelve seconds'],
+ ['drone','Drone','one low held note'],
+ ['hum','Room tone','two low tones beating against each other']];
+/* the ones the tone picker actually changes */
+const TONED=['bowl','drone','chimes','hum'];
+let sayingIdx = null, zenTab='calm';
+
+/* ── When it is too much ────────────────────────────────────
+   Grounding steps, written to be read by someone who is already
+   struggling: short lines, one instruction at a time, no theory. */
+const GROUND=[
+ {t:'Name it', b:'Say it out loud if you can: this is a panic attack. It is not dangerous and it will pass. '
+   +'It peaks in a few minutes and then it comes down. Nothing you have to do makes that happen faster \u2014 it happens anyway.'},
+ {t:'Longer out than in', b:'Breathe in for four. Out for six or seven. The out-breath is the part that slows '
+   +'you down, so make it longer than feels natural. Do not worry about doing it perfectly.'},
+ {t:'Five things you can see', b:'Look around and name five, out loud or in your head. Then four things you can '
+   +'touch. Three you can hear. Two you can smell. One you can taste. It works because it pulls you into the room.'},
+ {t:'Feet and weight', b:'Press both feet flat into the floor. Notice the chair or the ground taking your weight. '
+   +'Push your hands together and feel the pressure. Small, physical, right now.'},
+ {t:'Say what is actually true', b:'I am in my flat. It is Tuesday. The door is there. He is next to me. '
+   +'Boring facts, said slowly. Your body is arguing with you \u2014 give it something plain to hold on to.'},
+ {t:'Do not fight it', b:'Trying to stop it usually makes it louder. Let it be there and be unimpressed by it. '
+   +'It has come before and it went before.'},
+ {t:'Afterwards', b:'You will be tired and probably embarrassed. Neither is a problem. Water, something to eat, '
+   +'somewhere quiet. Do not make yourself do anything demanding for a while.'}
+];
+const FORPARTNER=[
+ ['Stay', 'Do not go and get something unless asked. Being left alone in it is worse than anything you could fetch.'],
+ ['Slow your own voice down', 'She will match your pace. Speak slower and quieter than feels natural.'],
+ ['Do not ask what is wrong', 'She will not know, and being asked to explain makes it worse. Say what you can see instead: you are safe, I am here, this will pass.'],
+ ['Breathe where she can hear you', 'Do not instruct. Just breathe out slowly and audibly beside her and let her follow.'],
+ ['Do not say calm down', 'Or "there is nothing to worry about". Both land as: you are being ridiculous.'],
+ ['Offer, do not decide', 'Would it help to sit down? Do you want the window open? Small, easy questions with a yes or no answer.'],
+ ['Afterwards, be normal', 'Do not make it a big event or ask her to explain it. Water, something to eat, and let it be over.']
+];
 function viewZen(){
   const i = sayingIdx===null
     ? Math.floor((parse(today()) - new Date(2020,0,1))/DAY) % SAYINGS.length
@@ -2582,6 +3462,36 @@ function viewZen(){
     .sort((a,b)=>b.title.localeCompare(a.title)).slice(0,30);
   const C=2*Math.PI*46, dash=C*0.83;
   let h=header('Zen garden','Sit for a <em>minute</em>','today');
+  h+=`<div class="seg" style="margin:2px 0 14px">
+    <button data-act="zen-tab" data-t="calm" aria-pressed="${zenTab==='calm'}">Quiet</button>
+    <button data-act="zen-tab" data-t="hard" aria-pressed="${zenTab==='hard'}">When it is too much</button></div>`;
+  if(zenTab==='hard'){
+    h+=`<p class="f-hint" style="margin:2px 0 14px">For a panic attack or a bad wave of anxiety. Work down the
+    list. You do not have to do all of it — one is usually enough to start.</p>`;
+    h+=`<div class="btn-row"><button class="btn" data-act="panic-breath">Start the double breath</button></div>
+      <p class="f-hint">Two in through the nose, one long one out. The quickest of them.</p>`;
+    GROUND.forEach((g,i)=>{
+      h+=`<article class="card"><p class="eyebrow">${i+1}</p>
+        <div class="card-title" style="margin-top:4px">${esc(g.t)}</div>
+        <p class="f-hint" style="font-size:14.5px;color:var(--dim);margin-top:7px;line-height:1.55">${esc(g.b)}</p></article>`;
+    });
+    h+=`<section class="sec"><div class="sec-head"><h2 class="sec-title">If you are the one sitting with her</h2></div>
+      <div class="card">${FORPARTNER.map(([t,b])=>`<div class="row" style="align-items:flex-start">
+        <div class="row-main"><div class="row-title" style="font-size:15px">${esc(t)}</div>
+        <div class="row-sub" style="line-height:1.5;margin-top:3px">${esc(b)}</div></div></div>`).join('')}</div></section>`;
+    h+=`<section class="sec"><article class="card">
+      <div class="card-title" style="font-size:15px">Worth saying plainly</div>
+      <p class="f-hint" style="margin-top:7px;line-height:1.55">This screen is somewhere to steady yourself in the
+      moment. It is not treatment, and it is not a substitute for one. If panic attacks are happening often, or the
+      dread sits there between them, that is very treatable — and a doctor or a therapist will get further in a
+      few sessions than any amount of breathing on your own. Asking for that is not an escalation. It is just the
+      sensible next step, and it is worth doing before it gets worse rather than after.</p>
+      <p class="f-hint" style="margin-top:10px;line-height:1.55">In the UAE, a GP can refer you, and most of the
+      big hospitals have psychology departments that take self-referrals. Al Amal in Dubai handles mental health
+      specifically. If either of you ever feels unsafe rather than just frightened, that is an emergency room, not
+      an app.</p></article></section>`;
+    return h;
+  }
   h+=`<article class="card feature" style="text-align:center;padding:26px 20px">
     <p class="still">${esc(q[0])}</p>
     <p class="who" style="margin-top:14px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint)">${esc(q[1])}</p>
@@ -2603,6 +3513,7 @@ function viewZen(){
         ${Object.entries(PATTERNS).map(([k,pt])=>`<button data-act="breath" data-k="${k}"
           aria-pressed="${k===breathKey}">${pt.label.split(' ·')[0]}</button>`).join('')}
       </div>
+      <p class="f-hint" style="max-width:26em;margin:12px auto 0">${esc(PATTERNS[breathKey].note)}</p>
       <div class="btn-row" style="max-width:280px;margin-top:16px">
         <button class="btn" id="bGo" data-act="breath-go">Begin</button></div>
     </div></section>`;
@@ -2617,13 +3528,14 @@ function viewZen(){
     <div class="f"><label for="vol">Volume</label>
       <input id="vol" type="range" min="0" max="1" step="0.05" value="${Safe.get('lp.vol')||0.5}"
         data-act="vol" style="width:100%"></div>
-    <div class="f"><label>Tone, for the drone and the bowl</label>
+    <div class="f" id="tonePick"><label>Tone, for the bowl, drone, chimes and room tone</label>
       <div class="seg">${TONES.map(([v,label])=>`<button data-act="tone" data-v="${v}"
         aria-pressed="${hz()===v}">${label.replace(' Hz','')}</button>`).join('')}</div>
       <p class="f-hint">${esc((TONES.find(x=>x[0]===hz())||TONES[0])[2])}. These numbers come from various
       traditions and there is no clinical evidence they do anything in themselves — pick whichever you find
       pleasant to sit inside. Above 600 Hz, keep the volume low.</p></div>
-    ${Sound.playing?`<div class="btn-row"><button class="btn ghost" data-act="sound" data-k="${Sound.playing}">Stop the sound</button></div>`:''}
+    <div class="btn-row"><button class="btn ghost" id="stopSound" data-act="sound"
+      data-k="${Sound.playing}" style="${Sound.playing?'':'display:none'}">Stop the sound</button></div>
     <p class="f-hint">Generated on the phone, so it works with no signal and never ends. It stops when you
     leave this screen. On an iPhone, the silent switch on the side of the phone mutes this like it mutes a
     ringtone — if you tap a sound and hear nothing, that switch is the first thing to check, then the volume
@@ -2653,7 +3565,12 @@ function viewWish(){
     .filter(({d})=>{
       if(destOnly==='wish') return !!wishFor(d[0]);
       if(destOnly==='now') return inSeason(d);
-      if(destOnly==='easy') return myPassports().every(pp=>['free','voa'].includes(visaFor(d[0],pp).code));
+      if(destOnly==='easy'){
+        const who = whoTravels==='both' ? travellers()
+          : travellers().filter(t=>t.id===whoTravels);
+        const set = who.length ? who.map(t=>t.passport) : myPassports();
+        return set.every(pp=>['free','voa','eta','evisa'].includes(visaFor(d[0],pp).code));
+      }
       return true;
     });
   set.sort((a,b)=>a.d[0].localeCompare(b.d[0]));
@@ -2663,6 +3580,11 @@ function viewWish(){
     ${[['','Everywhere'],['wish','On our list'+(wishCount?` · ${wishCount}`:'')],
        ['now','Good right now'],['easy','No visa for us']].map(([v,l])=>
       `<button data-act="dest-only" data-o="${v}" aria-pressed="${destOnly===v}">${l}</button>`).join('')}</div>`;
+  h+=`<p class="f-hint" style="margin:12px 0 6px">Easy for whom</p>
+    <div class="seg sage" style="margin-bottom:12px">
+      <button data-act="who-travels" data-w="both" aria-pressed="${whoTravels==='both'}">Both of us</button>
+      ${DB.profile.partners.filter(x=>x.passport).map(x=>`<button data-act="who-travels" data-w="${x.id}"
+        aria-pressed="${whoTravels===x.id}">${esc(pname(x))} alone</button>`).join('')}</div>`;
   h+=`<div class="seg" style="margin-bottom:12px">${regions.map(r=>
     `<button data-act="dest-region" data-r="${r}" aria-pressed="${destRegion===r}">${r}</button>`).join('')}</div>`;
   if(!set.length){ h+=`<div class="stack-empty"><p>Nothing matches. Widen it.</p></div>`; return h; }
@@ -2739,7 +3661,10 @@ function sheetDest(n){
   <p class="f-hint">Return economy for two people is double that. Fares move most with how early you book —
   eight weeks out is usually the sweet spot for anything under six hours.</p>
 
-  <div class="btn-row" style="margin-top:18px">
+  <div class="btn-row" style="margin-top:16px">
+    <button class="btn ghost" data-act="dest-ig" data-c="${esc(name)}">${svg(I.camera)} See it on Instagram</button>
+    <button class="btn ghost" data-act="dest-map" data-c="${esc(name)}">Look at it on a map</button></div>
+  <div class="btn-row" style="margin-top:4px">
     <button class="btn ${w?'ghost':''}" data-act="wish-toggle" data-c="${esc(name)}">
       ${w?'On the list — remove':'Add to the list'}</button></div>
   ${w?`<div class="f"><label for="w-note">Why, and what you want to do there</label>
@@ -2748,6 +3673,56 @@ function sheetDest(n){
   <div class="btn-row"><button class="btn" data-act="wish-to-trip" data-c="${esc(name)}">Turn this into a real trip</button></div>`:''}
   <p style="height:12px"></p>`;
   openSheet(h);
+}
+
+/* ── A LONG WEEKEND ─────────────────────────────────────── */
+const EASY=['free','voa','eta','evisa'];
+function weekendAway(maxHours){
+  const trav=travellers();
+  const codes = trav.length ? trav.map(t=>t.passport) : myPassports();
+  return DEST.map((d,i)=>({d,i}))
+    .filter(({d})=> d[2] <= maxHours)
+    .filter(({d})=> codes.every(pp=>EASY.includes(visaFor(d[0],pp).code)))
+    .map(x=>({...x, hardest: Math.max(...codes.map(pp=>EASY.indexOf(visaFor(x.d[0],pp).code)))}))
+    .sort((a,b)=> a.hardest-b.hardest || a.d[2]-b.d[2]);
+}
+let awayHours=5;
+function viewAway(){
+  const set=weekendAway(awayHours);
+  const trav=travellers();
+  const hol=HOLIDAYS.filter(x=>daysTo(x[0])>=0).slice(0,4);
+  let h=header('A long weekend','Close enough to be <em>worth it</em>','trips');
+  h+=`<p class="f-hint" style="margin:2px 0 12px">Somewhere under ${awayHours} hours, that both of you can get
+  into without an embassy appointment. ${trav.length===2
+    ? `Worked out for ${trav.map(t=>esc(t.name)).join(' and ')} together.`
+    : 'Set a passport for each of you in Settings to make this exact.'}</p>`;
+  h+=`<div class="seg" style="margin-bottom:12px">${[3,4,5,6].map(x=>
+    `<button data-act="away-hours" data-h="${x}" aria-pressed="${awayHours===x}">Under ${x}h</button>`).join('')}</div>`;
+  if(hol.length){
+    h+=`<section class="sec"><div class="sec-head"><h2 class="sec-title">Days off worth using</h2></div><div class="card">
+      ${hol.map(x=>`<div class="row"><div class="row-main">
+        <div class="row-title">${esc(x[1])}</div>
+        <div class="row-sub">${fmt(x[0])} \u00b7 ${human(daysTo(x[0]))}${x[2]==='moon'?' \u00b7 moves with the moon':''}</div>
+      </div></div>`).join('')}</div></section>`;
+  }
+  h+=`<section class="sec"><div class="sec-head"><h2 class="sec-title">${set.length} within reach</h2></div>`;
+  if(!set.length){
+    h+=`<div class="stack-empty"><p>Nothing at that range clears both passports. Try a wider window.</p></div></section>`;
+    return h;
+  }
+  h+=`<div class="card">${set.map(({d,i})=>{
+    const worst=trav.length? trav.map(t=>visaFor(d[0],t.passport).code)
+      .sort((a,b)=>EASY.indexOf(b)-EASY.indexOf(a))[0] : 'free';
+    return `<div class="row" data-act="open-dest" data-n="${i}">
+      <div class="row-main"><div class="row-title">${esc(d[0])}</div>
+      <div class="row-sub">${d[2]}h \u00b7 best ${monthsList(d[3])} \u00b7 from AED ${d[4].toLocaleString()}</div></div>
+      ${inSeason(d)?'<span class="chip sage" style="padding:2px 8px">Now</span>':''}
+      <span class="chip ${VISA_TONE[worst]}" style="padding:2px 8px">${VISA_SHORT[worst]}</span></div>`;
+  }).join('')}</div></section>
+  <p class="mini" style="margin-top:14px">Anything needing an embassy appointment is left out, since that is not a
+  long weekend. Visa on arrival, an e-Visa or a travel authorisation all still count \u2014 check how long each takes
+  before you book, and confirm with the airline.</p>`;
+  return h;
 }
 
 /* ── ONE TRIP, in full ──────────────────────────────────── */
@@ -2975,7 +3950,7 @@ function diaryStreak(){
   while(diaryGet(d)){ n++; d=addDays(d,-1); }
   return n;
 }
-let diaryDay='';
+let diaryDay='', joining=false;
 function viewDiary(){
   const d=diaryDay||today();
   const text=diaryGet(d), days=diaryDays(), streak=diaryStreak();
@@ -3198,7 +4173,7 @@ function viewUs(){
     ${hubCard('weekend','Plan the weekend', filled?`${filled} of 4 slots filled for ${fmtShort(sat)}`
       :`Nothing planned for ${fmtShort(sat)} yet`)}</section>`;
   h+=`<section class="sec"><div class="sec-head"><h2 class="sec-title">Going out</h2></div>
-    ${hubCard('dine','Fine dining',`${REST.length} places, the stars, and the ones you have already done`)}
+    ${hubCard('dine','Where to eat',`${REST.length} places from AED 60 a head upwards, by area and by price`)}
     ${hubCard('beach','Beach clubs',`${BEACH.length} of them, with what is open through this heat`)}
     ${hubCard('stay','Staycations',`${STAYS.length} hotels for a night away without an airport`)}</section>`;
   const dn=diaryDays().length, ds=diaryStreak();
@@ -3262,12 +4237,15 @@ function viewBeach(){
     <button data-act="beach-only" data-o="shut" aria-pressed="${beachOnly==='shut'}">Shut for now</button></div>`;
   h+=`<div class="card">${set.map(({b,i})=>{
     const st=restState('beach:'+b[0]);
-    return `<div class="row" data-act="open-place" data-k="beach" data-n="${i}">
-      <div class="row-main"><div class="row-title">${esc(b[0])}</div>
-      <div class="row-sub">${esc(b[1])} · ${esc(b[2])}</div></div>
+    return `<div class="row">
+      <div class="row-main" data-act="open-place" data-k="beach" data-n="${i}">
+        <div class="row-title">${esc(b[0])}</div>
+        <div class="row-sub">${esc(b[1])} · ${esc(b[2])}</div></div>
       ${b[3]==='summer'?'<span class="chip sage" style="padding:2px 8px">Open</span>':''}
       ${b[3]==='shut'?'<span class="chip ember" style="padding:2px 8px">Closed</span>':''}
-      ${st&&st.been?'<span class="chip sun" style="padding:2px 8px">Been</span>':''}</div>`;
+      ${st&&st.been?'<span class="chip sun" style="padding:2px 8px">Been</span>':''}
+      <button class="ig" data-act="place-ig" data-k="beach" data-n="${i}"
+        aria-label="See it on Instagram">${svg(I.camera)}</button></div>`;
   }).join('')}</div>
   <p class="mini" style="margin-top:16px">Most run on a minimum spend: you pay at the door and it comes back as food and
   drink. Sunday to Wednesday is routinely 30–40% cheaper than Friday and Saturday for the same beds. Check whether
@@ -3284,11 +4262,14 @@ function viewStay(){
     `<button data-act="stay-kind" data-k="${v}" aria-pressed="${stayKind===v}">${l}</button>`).join('')}</div>`;
   h+=`<div class="card">${set.map(({x,i})=>{
     const st=restState('stay:'+x[0]);
-    return `<div class="row" data-act="open-place" data-k="stay" data-n="${i}">
-      <div class="row-main"><div class="row-title">${esc(x[0])}</div>
-      <div class="row-sub">${esc(x[1])} · ${esc(x[3])}</div></div>
+    return `<div class="row">
+      <div class="row-main" data-act="open-place" data-k="stay" data-n="${i}">
+        <div class="row-title">${esc(x[0])}</div>
+        <div class="row-sub">${esc(x[1])} · ${esc(x[3])}</div></div>
       ${st&&st.been?'<span class="chip sage" style="padding:2px 8px">Been</span>'
-        :st&&st.want?'<span class="chip sun" style="padding:2px 8px">Want</span>':''}</div>`;
+        :st&&st.want?'<span class="chip sun" style="padding:2px 8px">Want</span>':''}
+      <button class="ig" data-act="place-ig" data-k="stay" data-n="${i}"
+        aria-label="See it on Instagram">${svg(I.camera)}</button></div>`;
   }).join('')}</div>
   <p class="mini" style="margin-top:16px">Three things that decide the price: book with an Emirates ID and ask for the
   resident rate, go midweek rather than Friday, and go in summer — the same room can be 40% less between June and
@@ -3390,52 +4371,91 @@ function restState(name){
   return live('place').find(x=>x.title===name) || null;
 }
 function viewDine(){
-  const q=restQuery.toLowerCase();
+  const q=restQuery.toLowerCase().trim();
   let set=REST.map((r,i)=>({r,i}))
-    .filter(({r})=> restArea==='All' || areaOf(r[1])===restArea)
+    .filter(({r})=> restArea==='All' || r[1]===restArea)
+    .filter(({r})=> !restPrice || r[3]===+restPrice)
     .filter(({r})=> !q || (r[0]+' '+r[1]+' '+r[2]).toLowerCase().includes(q))
     .filter(({r})=>{
-      if(restOnly==='stars') return !!r[3];
-      if(restOnly==='new') return r[4]==='new'||r[4]==='soon';
-      if(restOnly==='want'){ const st=restState(r[0]); return st&&st.want; }
-      if(restOnly==='been'){ const st=restState(r[0]); return st&&st.been; }
+      const st=restState(r[0]);
+      if(restOnly==='want') return st&&st.want;
+      if(restOnly==='been') return st&&st.been;
+      if(restOnly==='new')  return !st;
       return true;
     });
-  set.sort((a,b)=> (+b.r[3]||0)-(+a.r[3]||0) || a.r[0].localeCompare(b.r[0]));
+  set.sort((a,b)=> a.r[3]-b.r[3] || a.r[0].localeCompare(b.r[0]));
 
-  let h=header('Fine dining · Dubai','Where we could <em>go</em>','us');
+  let h=header('Where to eat','Somewhere <em>good</em>','us');
   h+=`<div class="add-inline" style="margin-top:2px">
-    <input id="restQ" type="text" placeholder="Search a name, a cuisine, a hotel" value="${esc(restQuery)}">
-    <button data-act="rest-search" aria-label="Search">${svg(I.next)}</button></div>`;
-  h+=`<div class="seg" style="margin-top:12px">
-    ${['All',...AREAS.map(a=>a[0])].map(a=>`<button data-act="rest-area" data-a="${a}"
-      aria-pressed="${restArea===a}">${a}</button>`).join('')}</div>`;
-  h+=`<div class="seg sage" style="margin-top:8px">
-    ${[['','Everything'],['stars','Starred'],['new','New & coming'],['want','Want to go'],['been','Been']]
-      .map(([v,l])=>`<button data-act="rest-only" data-o="${v}" aria-pressed="${restOnly===v}">${l}</button>`).join('')}</div>`;
+    <input id="restQ" type="text" placeholder="Name, cuisine or area \u2014 pizza, Thai, JLT" value="${esc(restQuery)}">
+    ${restQuery?`<button data-act="rest-clear" aria-label="Clear">\u00d7</button>`
+      :`<button data-act="rest-search" aria-label="Search">${svg(I.next)}</button>`}</div>`;
 
-  h+=`<section class="sec"><div class="sec-head"><h2 class="sec-title">${set.length} place${set.length===1?'':'s'}</h2></div>`;
-  if(!set.length){ h+=`<div class="stack-empty"><p>Nothing matches. Try a wider area or clear the search.</p></div></section>`; return h; }
-  h+=`<div class="card">`;
-  set.forEach(({r,i})=>{
+  h+=`<p class="f-hint" style="margin:12px 0 6px">What it costs, per person</p>
+    <div class="seg">${PRICE.map(([v,l])=>`<button data-act="rest-price" data-p="${v}"
+      aria-pressed="${String(restPrice)===String(v)}">${l}</button>`).join('')}</div>`;
+  h+=`<p class="f-hint" style="margin:14px 0 6px">Where</p>
+    <div class="seg">${['All',...AREAS].map(x=>`<button data-act="rest-area" data-a="${esc(x)}"
+      aria-pressed="${restArea===x}">${x}</button>`).join('')}</div>`;
+  h+=`<div class="seg sage" style="margin-top:10px">
+    ${[['','Everything'],['new','Not tried yet'],['want','Want to go'],['been','Been']].map(([v,l])=>
+      `<button data-act="rest-only" data-o="${v}" aria-pressed="${restOnly===v}">${l}</button>`).join('')}</div>`;
+
+  h+=`<section class="sec"><div class="sec-head"><h2 class="sec-title">${set.length} place${set.length===1?'':'s'}</h2>
+    ${(restArea!=='All'||restPrice||restQuery||restOnly)?`<button class="sec-act" data-act="rest-reset">Clear all</button>`:''}</div>`;
+  if(!set.length){
+    h+=`<div class="stack-empty"><p>Nothing matches. Widen it, or search Google Maps for what you are after.</p>
+      <button class="go" data-act="rest-maps">Search Google Maps instead</button></div></section>`;
+    return h;
+  }
+  h+=`<div class="card">${set.map(({r,i})=>{
     const st=restState(r[0]);
-    const mark = r[3] ? `<span class="stars">${'\u2605'.repeat(+r[3])}</span>` :
-      r[4]==='green' ? `<span class="chip sage" style="padding:2px 8px">Green star</span>` : '';
-    const flag = r[4]==='new' ? `<span class="chip sun" style="padding:2px 8px">New</span>`
-      : r[4]==='soon' ? `<span class="chip" style="padding:2px 8px">Opening</span>`
-      : r[4]==='top' ? `<span class="chip sun" style="padding:2px 8px">Award</span>`
-      : r[4]==='moved' ? `<span class="chip" style="padding:2px 8px">Moved</span>` : '';
-    h+=`<div class="row" data-act="open-rest" data-n="${i}">
-      <div class="row-main"><div class="row-title">${esc(r[0])} ${mark}</div>
-      <div class="row-sub">${esc(r[2])} · ${esc(r[1])}</div></div>
-      ${flag}${st&&st.been?`<span class="chip sage" style="padding:2px 8px">Been</span>`
-        :st&&st.want?`<span class="chip sun" style="padding:2px 8px">Want</span>`:''}</div>`;
-  });
-  h+=`</div></section>
-  <p class="mini" style="margin-top:16px">Stars are from the MICHELIN Guide Dubai 2025 and only shown where they
-  could be confirmed — the 2026 Dubai edition was postponed, so those are still the current ones. Dubai loses and
-  gains restaurants constantly, so ring ahead before you drive out.</p>`;
+    return `<div class="row">
+      <div class="row-main" data-act="open-rest" data-n="${i}">
+        <div class="row-title">${esc(r[0])} <span class="price">${PRICE_MARK[r[3]]}</span></div>
+        <div class="row-sub">${esc(r[2])} \u00b7 ${esc(r[1])}</div></div>
+      ${st&&st.been?'<span class="chip sage" style="padding:2px 8px">Been</span>'
+        :st&&st.want?'<span class="chip sun" style="padding:2px 8px">Want</span>':''}
+      <button class="ig" data-act="rest-ig" data-n="${i}" aria-label="See it on Instagram">${svg(I.camera)}</button>
+    </div>`;
+  }).join('')}</div></section>`;
+  h+=`<div class="btn-row" style="margin-top:14px">
+    <button class="btn ghost" data-act="rest-maps">Search Google Maps for these</button></div>
+  <p class="mini" style="margin-top:14px">Dubai opens restaurants faster than any list can keep up with, so the
+  Maps button is the honest way to find what is new \u2014 it searches live for whatever you have filtered to.
+  The camera icon opens each place on Instagram so you can see the room before you commit.</p>`;
   return h;
+}
+function sheetRest(n){
+  const r=REST[n]; if(!r) return;
+  const st=restState(r[0]);
+  const h=head(esc(r[0]))+`
+  <p class="card-sub" style="margin-top:2px">${esc(r[2])} \u00b7 ${esc(r[1])}</p>
+  <div class="chip-row" style="margin-top:10px">
+    <span class="chip">${PRICE_MARK[r[3]]} ${PRICE_LABEL[r[3]]}</span>
+    ${r[4]?'<span class="chip sage">Instagram known</span>':''}</div>
+  <div class="btn-row" style="margin-top:16px">
+    <button class="btn" data-act="rest-ig" data-n="${n}">${svg(I.camera)} See it on Instagram</button></div>
+  <div class="btn-row">
+    <button class="btn ghost" data-act="rest-map-one" data-n="${n}">Map & directions</button>
+    <button class="btn ghost" data-act="rest-web" data-n="${n}">Menu & reviews</button></div>
+  <hr class="hair">
+  <div class="btn-row">
+    <button class="btn ${st&&st.want?'':'ghost'}" data-act="rest-flag" data-n="${n}" data-f="want">
+      ${st&&st.want?'On the list':'Want to go'}</button>
+    <button class="btn ${st&&st.been?'':'ghost'}" data-act="rest-flag" data-n="${n}" data-f="been">
+      ${st&&st.been?'Been':'Mark as been'}</button></div>
+  ${st&&st.been?`<div class="f"><label>How was it</label><div class="seg" data-role="rate">
+    ${[1,2,3,4,5].map(v=>`<button data-act="rest-rate" data-n="${n}" data-v="${v}"
+      aria-pressed="${(st.rating||0)===v}">${'\u2605'.repeat(v)}</button>`).join('')}</div></div>`:''}
+  <div class="f"><label for="rest-note">Notes</label>
+    <textarea id="rest-note" placeholder="What you ate, which table, what it came to">${esc(st&&st.notes||'')}</textarea></div>
+  <div class="btn-row"><button class="btn ghost" data-act="rest-note" data-n="${n}">Save notes</button></div>
+  <hr class="hair">
+  <div class="btn-row"><button class="btn" data-act="book-rest" data-n="${n}">Add a task to book it</button></div>
+  <div class="btn-row"><button class="btn ghost" data-act="diary-rest" data-n="${n}">Put a dinner in the diary</button></div>
+  <p style="height:12px"></p>`;
+  openSheet(h);
 }
 function sheetPlace(kind,n){
   const src = kind==='beach' ? BEACH[n] : STAYS[n];
@@ -3447,6 +4467,11 @@ function sheetPlace(kind,n){
   <p class="card-sub" style="margin-top:2px">${esc(where)}</p>
   <p class="f-hint" style="margin-top:10px;font-size:14px;color:var(--dim)">${esc(note)}</p>
   ${kind==='beach'&&src[3]==='shut'?`<p class="f-hint" style="color:var(--ember)">Closed for the season.</p>`:''}
+  <div class="btn-row" style="margin-top:14px">
+    <button class="btn" data-act="place-ig" data-k="${kind}" data-n="${n}">${svg(I.camera)} See it on Instagram</button></div>
+  <div class="btn-row">
+    <button class="btn ghost" data-act="place-map" data-k="${kind}" data-n="${n}">Map & directions</button>
+    <button class="btn ghost" data-act="place-web" data-k="${kind}" data-n="${n}">Prices & reviews</button></div>
   <div class="btn-row" style="margin-top:16px">
     <button class="btn ${st&&st.want?'':'ghost'}" data-act="place-flag" data-k="${kind}" data-n="${n}" data-f="want">
       ${st&&st.want?'On the list':'Want to go'}</button>
@@ -3463,10 +4488,27 @@ function sheetPlace(kind,n){
   openSheet(h);
 }
 const ABOUT_FIELDS=[
- ['coffee','Coffee or drink order','in'],['sizes','Clothes and shoe size','in'],
- ['ring','Ring size','in'],['flowers','Flowers they like','in'],
- ['scent','Scent they wear','in'],['colour','Colours that suit them','in'],
+ ['coffee','Coffee or drink order','in'],
+ ['dress','Dress size','in'],['top','Top or shirt size','in'],
+ ['jeans','Jeans size and the brand that fits','in'],
+ ['bra','Bra size','in'],['shoe','Shoe size','in'],
+ ['ring','Ring size','in'],['neck','Necklace or bracelet length','in'],
+ ['lipstick','Lipstick — exact shade and brand','in'],
+ ['makeup','Makeup they actually use','tx'],
+ ['skin','Skincare, and anything their skin reacts to','tx'],
+ ['scent','Perfume they wear, and one they would like','in'],
+ ['flowers','Flowers they like, and any they hate','in'],
+ ['colour','Favourite colour, and colours that suit them','in'],
+ ['country','Favourite country, and the one still on the list','in'],
+ ['place','Favourite place in the world','in'],
+ ['restaurant','Restaurant they would always say yes to','in'],
+ ['drink','Drink order when out','in'],
+ ['music','Music, and the song that always works','in'],
+ ['film','Film or series they rewatch','in'],
+ ['book','Book they talk about','in'],
+ ['sweets','Chocolate, sweets, the thing they never buy themselves','in'],
  ['loves','Loves','tx'],['hates','Hates','tx'],
+ ['sizes','Anything else sized — coat, gloves, hat','in'],
  ['allergies','Allergies and anything to avoid','tx'],
  ['comfort','Comfort food and the film that fixes a bad mood','tx'],
  ['badday','What actually helps on a bad day','tx'],
@@ -3585,13 +4627,13 @@ const ownerSeg = (cur)=>`<div class="seg sage" data-role="owner">
   <button data-own="both" aria-pressed="${!cur||cur==='both'}">Both of us</button></div>`;
 const readOwner = ()=>{ const b=$('.seg[data-role="owner"] button[aria-pressed="true"]'); return b?b.dataset.own:'both'; };
 const CUR=['AED','GBP','EUR','USD','ZAR','SAR'];
-const LEADOPTS=[180,90,60,30,14,7,3,1];
+const LEADOPTS=[180,120,90,60,30,14,7,3,1];
 const leadOf = it => (it && it.lead && it.lead.length) ? it.lead : (DB.settings.lead||[]);
 function leadPicker(it){
   const cur=leadOf(it), custom=!!(it&&it.lead&&it.lead.length);
   return `<div class="f"><label>Warn us this far ahead</label>
     <div class="seg" data-role="itemlead">${LEADOPTS.map(d=>`<button data-lead="${d}"
-      aria-pressed="${cur.includes(d)}">${d>=30?Math.round(d/30)+'mo':d+'d'}</button>`).join('')}</div>
+      aria-pressed="${cur.includes(d)}">${d>=30?Math.round(d/30)+' mo':d+' d'}</button>`).join('')}</div>
     <p class="f-hint">${custom?'Set for this one specifically.'
       :`Using your default of ${(DB.settings.lead||[]).join(', ')} days. Change it here and it applies to this one only.`}
     You always get a nudge on the day itself.</p></div>`;
@@ -3762,9 +4804,18 @@ function sheetTrip(id){
 
 /* ── PAUSE ──────────────────────────────────────────────── */
 const PATTERNS={
-  even:{label:'Even · 5–5', steps:[['Breathe in',5],['Breathe out',5]]},
-  box:{label:'Box · 4–4–4–4', steps:[['Breathe in',4],['Hold',4],['Breathe out',4],['Hold',4]]},
-  calm:{label:'Calm · 4–7–8', steps:[['Breathe in',4],['Hold',7],['Breathe out',8]]}
+  even:{label:'Even · 5–5', note:'A steady baseline. Good for settling before sleep or after a long day.',
+    steps:[['Breathe in',5],['Breathe out',5]]},
+  box:{label:'Box · 4–4–4–4', note:'Four counts each way with holds. Easy to remember when your head is busy.',
+    steps:[['Breathe in',4],['Hold',4],['Breathe out',4],['Hold',4]]},
+  calm:{label:'Calm · 4–7–8', note:'A long out-breath. Slows the heart more than it slows the breath.',
+    steps:[['Breathe in',4],['Hold',7],['Breathe out',8]]},
+  long:{label:'Long out · 4–6', note:'The simplest useful one. Out longer than in, nothing to count wrong.',
+    steps:[['Breathe in',4],['Breathe out',6]]},
+  sigh:{label:'Double breath', note:'Two breaths in through the nose, one long one out. The quickest way down when it has already started.',
+    steps:[['Breathe in',2],['Top it up',1],['Long breath out',7]]},
+  slow:{label:'Very slow · 6–2–8', note:'For when you have time and want to go properly quiet.',
+    steps:[['Breathe in',6],['Hold',2],['Breathe out',8]]}
 };
 let breathKey='even', breathRAF=null;
 function sheetPause(){
@@ -3828,12 +4879,32 @@ function sheetSettings(){
     </div><p class="f-hint" id="sg${i}">${sg?`${GLYPH[sg.name]} ${sg.name}, ${sg.element}.`:''}</p>`;
   }).join('')}
   <div class="btn-row"><button class="btn ghost" data-act="save-us">Save names & birthdays</button></div>
+  <div class="btn-row"><button class="btn quiet" data-act="swap-us">Swap the two of them over</button></div>
+  <p class="f-hint">If the names and birthdays ended up attached to the wrong way round, this swaps both
+  together — including which birthday belongs to whom — without disturbing anything else.</p>
 
   <div class="f"><label>Which of you is this phone</label><div class="seg sage">
     ${DB.profile.partners.map(x=>`<button data-act="set-me" data-p="${x.id}"
       aria-pressed="${ME()===x.id}">${esc(pname(x))}</button>`).join('')}</div>
     <p class="f-hint">This is the only setting that differs between your two phones — it is what lets the app
     greet you by name and show who added what. Her phone sets its own.</p></div>
+
+  <hr class="hair">
+  <p class="sec-title" style="margin:0 0 4px">How the writing looks</p>
+  <p class="f-hint">Changes the headings and the big lines. Applies to both phones.</p>
+  <div class="f"><div class="seg">${FONTS.map(([k,label])=>`<button data-act="font" data-f="${k}"
+    aria-pressed="${(s.font||'classic')===k}">${label}</button>`).join('')}</div>
+    <p class="f-hint">${esc(fontOf()[5])}</p></div>
+  <div class="card" style="margin-top:4px">
+    <p class="eyebrow">How it will look</p>
+    <p style="font-family:${fontOf()[2]};font-style:${fontOf()[3]};margin:8px 0 2px;
+      font-size:calc(30px * ${fontOf()[4]} * ${s.fontScale||1});line-height:1.15">Good evening</p>
+    <p style="font-family:${fontOf()[2]};font-style:${fontOf()[3]};margin:0;color:var(--dim);
+      font-size:calc(21px * ${fontOf()[4]} * ${s.fontScale||1});line-height:1.3">Something to look forward to</p>
+  </div>
+  <div class="f"><label>Size of the headings</label>
+    <div class="seg">${[[0.9,'Smaller'],[1,'Normal'],[1.12,'Larger'],[1.25,'Largest']].map(([v,l])=>
+      `<button data-act="fontsize" data-v="${v}" aria-pressed="${(s.fontScale||1)===v}">${l}</button>`).join('')}</div></div>
 
   <p class="sec-title" style="margin:16px 0 4px">Passports</p>
   ${DB.profile.partners.map((p,i)=>`<div class="f">
@@ -3854,7 +4925,7 @@ function sheetSettings(){
   <div class="f"><label>Warn me this many days ahead, by default</label>
     <div class="seg" data-role="lead">${LEADOPTS.map(d=>`<button data-lead="${d}"
       aria-pressed="${(s.lead||[]).includes(d)}">${d}</button>`).join('')}</div>
-    <p class="f-hint">The starting point for anything new. Every renewal, payment and dated task can
+    <p class="f-hint">Four months is the useful one for a tenancy — the law wants ninety days’ notice, so a ninety-day warning arrives on the day it is already too late to think. The starting point for anything new. Every renewal, payment and dated task can
     override it on its own screen — a passport wants six months, a car service wants a week.</p></div>
   <div class="btn-row"><button class="btn ghost" data-act="save-lead">Save warning days</button></div>
 
@@ -3907,6 +4978,18 @@ function sheetSettings(){
 }
 
 /* ── first run ──────────────────────────────────────────── */
+/* Asked on the joining phone once the names have arrived through sync. */
+function sheetWhoAmI(){
+  const ps=DB.profile.partners;
+  const h=head('Which one are you?')+`
+  <p class="f-hint" style="margin-top:2px">The names and birthdays came across from the other phone, so there
+  is nothing to type. Just say who is holding this one — it is the only setting that differs between you.</p>
+  <div class="f"><div class="seg sage" data-role="whoami2">
+    ${ps.map(x=>`<button data-me="${x.id}" aria-pressed="${ME()===x.id}">${esc(pname(x))}</button>`).join('')}</div></div>
+  <div class="btn-row"><button class="btn" data-act="save-whoami">That is me</button></div>
+  <p style="height:10px"></p>`;
+  openSheet(h);
+}
 function sheetOnboard(){
   const [a,b]=DB.profile.partners;
   const h=head("Life's Planning")+`
@@ -3938,6 +5021,7 @@ function sheetOnboard(){
    render
    ══════════════════════════════════════════════════════════ */
 function render(){
+  applyFont();
   rebuildIdeas();
   const v = route==='renew'?viewRenew() : route==='tasks'?viewTasks()
           : route==='dates'?viewDates() : route==='trips'?viewTrips()
@@ -3946,11 +5030,11 @@ function render(){
           : route==='weekend'?viewWeekend() : route==='learn'?viewLearn()
           : route==='money'?viewMoney() : route==='zen'?viewZen()
           : route==='trip'?viewTrip() : route==='want'?viewWant()
-          : route==='wish'?viewWish() : route==='diary'?viewDiary()
+          : route==='wish'?viewWish() : route==='away'?viewAway() : route==='diary'?viewDiary()
           : route==='docs'?viewDocs() : viewToday();
   $('#app').innerHTML=`<div class="view">${v}</div>`;
   const here = ['dine','date','eat','beach','stay','weekend','learn','want','diary','docs'].includes(route) ? 'us'
-    : (route==='trip'||route==='wish') ? 'trips' : route;
+    : ['trip','wish','away'].includes(route) ? 'trips' : route;
   $('#nav').innerHTML=TABS.map(([k,label,icon])=>
     `<button class="tab" data-act="go" data-to="${k}" ${here===k?'aria-current="page"':''}>
       ${svg(icon)}<span>${label}</span></button>`).join('');
@@ -4065,6 +5149,8 @@ function dispatch(n){
     put(t); render(); return;
   }
   if(a==='quick-task'){ addQuickTask(); return; }
+  if(a==='qt-when'){ qWhen = qWhen===n.dataset.w ? '' : n.dataset.w; render(); return; }
+  if(a==='qt-who'){ qWho = n.dataset.w; render(); return; }
   if(a==='clear-done'){
     live('task').filter(t=>t.done).forEach(t=>drop(t.id));
     render(); toast('Cleared'); return;
@@ -4198,6 +5284,8 @@ function dispatch(n){
   /* where we might go */
   if(a==='open-dest'){ sheetDest(+n.dataset.n); return; }
   if(a==='dest-region'){ destRegion = destRegion===n.dataset.r ? 'All' : n.dataset.r; render(); return; }
+  if(a==='away-hours'){ awayHours=+n.dataset.h; render(); return; }
+  if(a==='who-travels'){ whoTravels=n.dataset.w; render(); return; }
   if(a==='dest-only'){ destOnly = destOnly===n.dataset.o ? '' : n.dataset.o; render(); return; }
   if(a==='wish-toggle'){
     const c=n.dataset.c, w=wishFor(c);
@@ -4328,18 +5416,22 @@ function dispatch(n){
   }
 
   /* zen garden */
+  if(a==='zen-tab'){ zenTab=n.dataset.t; render(); window.scrollTo({top:0,behavior:'smooth'}); return; }
+  if(a==='panic-breath'){ breathKey='sigh'; zenTab='calm'; render();
+    setTimeout(()=>{ startBreath(); const g=$('#bGo'); if(g) g.scrollIntoView({block:'center',behavior:'smooth'}); }, 260);
+    return; }
   if(a==='saying'){ sayingIdx=Math.floor(Math.random()*SAYINGS.length); render(); return; }
-  if(a==='sound'){ Sound.start(n.dataset.k); return; }
+  if(a==='sound'){ if(n.dataset.k) Sound.start(n.dataset.k); return; }
   if(a==='tone'){
     Safe.set('lp.hz', n.dataset.v);
     const was=Sound.playing;
-    if(was==='drone'||was==='bowl'){
+    if(TONED.includes(was)){
       Sound.stop();
-      /* restart after the fade-out, and keep the unlocked context so iOS does
+      /* restart after the fade-out, keeping the unlocked context so iOS does
          not need another tap */
       setTimeout(()=>{ Sound.start(was); }, 750);
     }
-    render(); return;
+    renderTones(); return;
   }
 
   /* date night */
@@ -4383,6 +5475,17 @@ function dispatch(n){
   /* beach clubs & hotels */
   if(a==='beach-only'){ beachOnly = beachOnly===n.dataset.o ? '' : n.dataset.o; render(); return; }
   if(a==='stay-kind'){ stayKind = stayKind===n.dataset.k ? 'all' : n.dataset.k; render(); return; }
+  if(a==='place-ig'||a==='place-map'||a==='place-web'){
+    const kind=n.dataset.k, idx=+n.dataset.n;
+    const src = kind==='beach'?BEACH[idx]:STAYS[idx];
+    if(!src) return;
+    if(a==='place-ig') openLink(placeIg(src[0]));
+    else if(a==='place-map') openLink(mapUrl(src[0]+' '+src[1]+' Dubai'));
+    else openLink(placeWeb(src[0], src[1]+' Dubai'));
+    return;
+  }
+  if(a==='dest-ig'){ openLink(placeIg(n.dataset.c+' travel')); return; }
+  if(a==='dest-map'){ openLink(mapUrl(n.dataset.c)); return; }
   if(a==='open-place'){ sheetPlace(n.dataset.k, +n.dataset.n); return; }
   if(a==='place-flag'||a==='place-note'){
     const kind=n.dataset.k, idx=+n.dataset.n;
@@ -4476,12 +5579,31 @@ function dispatch(n){
     STAPLES.forEach(t=>put({kind:'shop', title:t, aisle:guessAisle(t), done:false, by:ME()}));
     render(); toast('Added'); return;
   }
+  if(a==='save-whoami'){
+    const who=$('.seg[data-role="whoami2"] button[aria-pressed="true"]');
+    if(!who){ toast('Pick one first'); return; }
+    Safe.set('lp.me', who.dataset.me);
+    joining=false; closeSheet(); render();
+    toast('Welcome, '+pname(partner(who.dataset.me))); return;
+  }
   if(a==='set-me'){ Safe.set('lp.me', n.dataset.p); refreshSheet(sheetSettings); toast('Noted'); return; }
 
   /* fine dining */
   if(a==='open-rest'){ sheetRest(+n.dataset.n); return; }
   if(a==='rest-area'){ restArea = restArea===n.dataset.a ? 'All' : n.dataset.a; render(); return; }
   if(a==='rest-only'){ restOnly = restOnly===n.dataset.o ? '' : n.dataset.o; render(); return; }
+  if(a==='rest-price'){ restPrice = String(restPrice)===n.dataset.p ? '' : n.dataset.p; render(); return; }
+  if(a==='rest-clear'){ restQuery=''; render(); return; }
+  if(a==='rest-reset'){ restQuery=''; restArea='All'; restPrice=''; restOnly=''; render(); return; }
+  if(a==='rest-ig'){ openLink(igUrl(REST[+n.dataset.n])); return; }
+  if(a==='rest-map-one'){ openLink(mapUrl(REST[+n.dataset.n][0]+' '+REST[+n.dataset.n][1]+' Dubai')); return; }
+  if(a==='rest-web'){ openLink(webUrl(REST[+n.dataset.n])); return; }
+  if(a==='rest-maps'){
+    const bits=[restQuery, restPrice?['cheap','mid range','upmarket','fine dining'][+restPrice-1]:'',
+      'restaurants', restArea==='All'?'Dubai':restArea+' Dubai'].filter(Boolean);
+    openLink(mapUrl(bits.join(' ')));
+    return;
+  }
   if(a==='rest-search'){ const q=$('#restQ'); restQuery=q?q.value.trim():''; render();
     const again=$('#restQ'); if(again){ again.focus(); again.setSelectionRange(9999,9999); } return; }
   if(a==='rest-flag'||a==='rest-rate'||a==='rest-note'){
@@ -4560,9 +5682,34 @@ function dispatch(n){
       .map(b=>+b.dataset.lead).sort((x,y)=>y-x);
     DB.settings.updatedAt=now(); save(); toast('Warning days saved'); return;
   }
+  if(a==='font'){
+    DB.settings.font=n.dataset.f; DB.settings.updatedAt=now(); save();
+    applyFont(); refreshSheet(sheetSettings); return;
+  }
+  if(a==='fontsize'){
+    DB.settings.fontScale=+n.dataset.v; DB.settings.updatedAt=now(); save();
+    applyFont(); refreshSheet(sheetSettings); return;
+  }
   if(a==='save-pp'){
     DB.profile.partners.forEach((p,i)=>{ const el=$('#pp'+i); if(el) p.passport=el.value; });
     DB.profile.updatedAt=now(); save(); closeSheet(); render(); toast('Saved'); return;
+  }
+  if(a==='swap-us'){
+    const [x,y]=DB.profile.partners;
+    if(!confirm(`Swap ${pname(x)} and ${pname(y)} over?\n\nNames and birthdays move together, and the birthday `
+      +`entries follow them. This changes both phones.`)) return;
+    const tmp={name:x.name, birthday:x.birthday, about:x.about, passport:x.passport};
+    x.name=y.name; x.birthday=y.birthday; x.about=y.about; x.passport=y.passport;
+    y.name=tmp.name; y.birthday=tmp.birthday; y.about=tmp.about; y.passport=tmp.passport;
+    DB.profile.updatedAt=now();
+    /* the birthday entries point at a person, so bring their dates across too */
+    live('occasion').filter(o=>o.type==='birthday'&&o.person).forEach(o=>{
+      const p=partner(o.person);
+      if(p&&p.birthday){ o.date=p.birthday; o.title=p.name?`${p.name}'s birthday`:'Birthday'; put(o); }
+    });
+    /* whoever is holding this phone is now the other slot */
+    if(ME()) Safe.set('lp.me', ME()==='p1'?'p2':'p1');
+    save(); refreshSheet(sheetSettings); render(); toast('Swapped'); return;
   }
   if(a==='gen-room'){ $('#sy-room').value = 'lp-'+uid()+uid(); return; }
   if(a==='sync-test'){
@@ -4609,10 +5756,18 @@ function dispatch(n){
 }
 
 /* quick add + intention */
+function openLink(url){
+  try{ window.open(url,'_blank','noopener'); }
+  catch(e){ location.href=url; }
+}
 function addQuickTask(){
   const i=$('#quickTask'); if(!i||!i.value.trim()) return;
-  put({kind:'task', title:i.value.trim(), owner:'both', due:'', repeat:'none', done:false});
-  i.value=''; render(); toast('Added');
+  const picked=$('#qtDate');
+  const due = picked && picked.value ? picked.value
+    : qWhen!=='' ? addDays(today(), +qWhen) : '';
+  put({kind:'task', title:i.value.trim(), owner:qWho||'both', due, repeat:'none', done:false});
+  i.value=''; render();
+  toast(due ? `Added for ${fmtShort(due)}` : 'Added');
   const again=$('#quickTask'); if(again) again.focus();
 }
 function addShop(){
@@ -4736,16 +5891,23 @@ document.addEventListener('change', ev=>{
     try{
       const {u,r}=JSON.parse(atob(location.hash.slice(3)));
       if(u&&r&&confirm('Join the shared planner on this phone?\n\nThis phone will start showing what the other one adds.')){
-        DB.settings.sync={url:cleanDbUrl(u),room:r,on:true}; DB.settings.updatedAt=now(); save(false);
+        DB.settings.sync={url:cleanDbUrl(u),room:r,on:true};
+        /* Skip the intro. The names and birthdays are shared and already set on
+           the other phone — asking again here overwrites them, which is how they
+           end up swapped. Only "which of you is this phone" still needs asking. */
+        DB.settings.onboarded=true; DB.settings.updatedAt=now(); save(false);
+        joining=true;
         setTimeout(()=>toast('Joined — code ends …'+String(r).slice(-6)), 900);
       }
     }catch(e){}
     history.replaceState(null,'',location.pathname);
   }
 
+  applyFont();
   render();
   loadDocs();
   if(!DB.settings.onboarded) sheetOnboard();
+  else if(joining) setTimeout(sheetWhoAmI, 1600);
 
   Sync.start();
   setTimeout(runDigest, 1500);

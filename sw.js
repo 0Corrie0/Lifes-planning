@@ -1,5 +1,5 @@
 /* Life's Planning — offline shell */
-const CACHE = "lifes-planning-v13";
+const CACHE = "lifes-planning-v19";
 const ASSETS = [
   "./", "./index.html", "./manifest.webmanifest",
   "./icon-192.png", "./icon-512.png",
