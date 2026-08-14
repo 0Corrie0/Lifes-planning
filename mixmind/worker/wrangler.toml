@@ -1,0 +1,12 @@
+name = "mixmind-assay"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Comma-separated list of origins allowed to call this Worker.
+# Change this to wherever MixMind is actually hosted before you deploy.
+ALLOWED_ORIGIN = "https://0corrie0.github.io"
+
+# The API key is NOT set here. Set it as a secret:
+#   npx wrangler secret put ANTHROPIC_API_KEY

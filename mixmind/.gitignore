@@ -1,0 +1,10 @@
+.DS_Store
+node_modules/
+*.log
+raw/
+
+# Cloudflare Worker
+worker/node_modules/
+worker/package-lock.json
+.wrangler/
+.dev.vars
