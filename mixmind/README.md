@@ -42,10 +42,17 @@ Full instructions and troubleshooting: `docs/SCAN-SETUP-CLOUDFLARE.md`
 node tests/check-data.js        # recipes resolve, no duplicate ids, valid enums
 node tools/build-standalone.js  # regenerate mixmind-standalone.html
 python3 tests/render.py         # drive every screen in a real browser
+cd worker && npm test           # the scan proxy, with the model stubbed
 ```
 
-Run all three after touching `index.html` or `data.js`. CI runs them on every
-push and pull request.
+Run the first three after touching `index.html` or `data.js`, the last after
+touching `worker/`. CI runs all of them on every push and pull request.
+
+The scan contract is covered from both ends without needing a deployed proxy:
+`worker/test/` stubs the model and checks validation, CORS and that the reply
+is filtered against the known ingredient list; `tests/render.py` stubs the
+network and checks the app sends the agreed request and handles the reply and
+the failure case.
 
 ## Layout
 

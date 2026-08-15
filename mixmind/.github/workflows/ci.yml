@@ -17,6 +17,19 @@ jobs:
           node-version: "22"
       - run: node tests/check-data.js
 
+  worker:
+    name: Scan proxy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --no-audit --no-fund
+        working-directory: worker
+      - run: npm test
+        working-directory: worker
+
   render:
     name: Every screen renders
     runs-on: ubuntu-latest

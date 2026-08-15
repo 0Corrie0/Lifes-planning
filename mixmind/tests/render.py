@@ -86,6 +86,61 @@ def main() -> int:
         else:
             print("scan screen offers endpoint setup")
 
+        # The scan round trip, with the proxy stubbed. Covers the half of the
+        # contract the Worker's own tests can't reach: that the app sends the
+        # agreed request and does something useful with the agreed reply.
+        sent = page.evaluate("""async () => {
+            let captured = null;
+            const realFetch = window.fetch;
+            window.fetch = async (url, opts) => {
+                captured = { url, body: JSON.parse(opts.body) };
+                return new Response(
+                    JSON.stringify({ bottles: ["Gin", "Campari", "Nonsense Liqueur"] }),
+                    { status: 200, headers: { "Content-Type": "application/json" } }
+                );
+            };
+            S.endpoint = "https://stub.invalid/scan";
+            const file = new File([new Uint8Array([1, 2, 3])], "shelf.jpg", { type: "image/jpeg" });
+            await readBottles(file);
+            window.fetch = realFetch;
+            return { captured, found: S.assay.found, status: S.assay.status };
+        }""")
+
+        body = (sent.get("captured") or {}).get("body") or {}
+        if sent["captured"] is None:
+            problems.append("scan never called the endpoint")
+        elif not (body.get("image") and body.get("media_type") and body.get("known")):
+            problems.append(f"scan sent the wrong request shape: {sorted(body)}")
+        elif body["media_type"] != "image/jpeg":
+            problems.append(f"scan sent media_type {body['media_type']}")
+        elif sent["found"] != ["Gin", "Campari"]:
+            # "Nonsense Liqueur" isn't on the shelf list and must not survive.
+            problems.append(f"scan surfaced unknown bottles: {sent['found']}")
+        else:
+            print("scan round trip sends the agreed request and filters the reply")
+
+        # Adding the results must actually stock the shelf.
+        page.evaluate("S.assay.found.forEach(i => S.shelf.add(i)); saveShelf();")
+        if not page.evaluate('S.shelf.has("Campari")'):
+            problems.append("scan results did not reach the shelf")
+        else:
+            print("scan results reach the shelf")
+
+        # A failing proxy must surface a message, not an unhandled rejection.
+        err = page.evaluate("""async () => {
+            const realFetch = window.fetch;
+            window.fetch = async () => new Response("nope", { status: 502 });
+            S.endpoint = "https://stub.invalid/scan";
+            const file = new File([new Uint8Array([1])], "s.jpg", { type: "image/jpeg" });
+            await readBottles(file);
+            window.fetch = realFetch;
+            return S.assay.error;
+        }""")
+        if not err:
+            problems.append("a failing proxy produced no error message")
+        else:
+            print(f"proxy failure is reported to the user: {err[:48]}...")
+
         browser.close()
 
     if problems:

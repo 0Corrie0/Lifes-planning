@@ -19,6 +19,7 @@ A cocktail PWA. Vanilla JavaScript, no build step, no dependencies.
 | `worker/` | Cloudflare Worker backing the scan feature. Holds the API key |
 | `tools/build-standalone.js` | Regenerates `mixmind-standalone.html` |
 | `tests/` | `check-data.js` (data integrity), `render.py` (browser pass) |
+| `worker/test/` | Scan proxy tests. Stubs the model — no key needed |
 | `docs/` | Deployment, Cloudflare, Midjourney, and commercial notes |
 
 ---
@@ -88,7 +89,16 @@ stale.
 node tests/check-data.js        # ingredients resolve, no duplicate ids, valid enums
 node tools/build-standalone.js  # regenerate mixmind-standalone.html
 python3 tests/render.py         # every view + all 90 drinks in Chromium, no errors
+cd worker && npm test           # the scan proxy, with the model stubbed
 ```
+
+The scan contract is tested from both ends with nothing deployed.
+`worker/test/worker.test.mjs` replaces `@anthropic-ai/sdk` with a stub (via
+`node --test --experimental-test-module-mocks`) and covers validation, CORS,
+error mapping, and the filter against the known list. `tests/render.py` stubs
+`window.fetch` and asserts the app sends `{image, media_type, known}`, filters
+the reply, stocks the shelf, and reports a failing proxy. **If you change the
+request or response shape, both suites need updating.**
 
 `render.py` also checks shelf persistence across a reload and that the scan
 screen degrades gracefully with no endpoint set. It ignores webfont fetch
