@@ -52,7 +52,7 @@ const flyBucket = h => FLY.find(f => f.t(h));
 /* ───────── saved state ───────── */
 const KEY = 'away.v1';
 const DEF = {
-  names:{c:'Corrie', l:'Layla'}, eid:true, keyVisa:false, theme:'auto',
+  names:{c:'Corrie', l:'Layla'}, eid:true, keyVisa:false, theme:'auto', me:'',
   favs:{}, notes:{}, leave:{allowance:30, picks:{}},
   tab:'explore',
   f:{q:'', easy:'any', vwho:'l', vtype:'any', fly:'any', region:'All', month:0, direct:false, sort:'az'},
@@ -63,17 +63,38 @@ let S;
 try { S = Object.assign(structuredClone(DEF), JSON.parse(localStorage.getItem(KEY) || '{}')); }
 catch (e) { S = structuredClone(DEF); }
 for (const k of ['f','now','plan','leave','names']) S[k] = Object.assign(structuredClone(DEF[k]), S[k] || {});
-const save = () => localStorage.setItem(KEY, JSON.stringify(S));
-const N = who => esc(S.names[who] || (who === 'c' ? 'Corrie' : 'Layla'));
+/* Shared between the two phones: every entry carries its own time, so the newest
+   change wins per country, per note and per leave plan, not per whole list. */
+if (!S.sh) {
+  const t0 = Date.now();
+  S.sh = {
+    favs:Object.fromEntries(Object.entries(S.favs || {}).map(([k, v]) => [k, {on:true, t:+v || t0}])),
+    notes:Object.fromEntries(Object.entries(S.notes || {}).map(([k, v]) => [k, {text:v, t:t0}])),
+    picks:Object.fromEntries(Object.entries(S.leave.picks || {}).map(([k, v]) => [k, {on:true, n:v, t:t0}])),
+    cfg:{names:S.names, eid:S.eid, keyVisa:S.keyVisa, allowance:S.leave.allowance, t:0}
+  };
+}
+for (const k of ['favs','notes','names','eid','keyVisa','leave']) delete S[k];
+for (const k of ['favs','notes','picks']) S.sh[k] = S.sh[k] || {};
+S.sh.cfg = Object.assign({names:{c:'Corrie', l:'Layla'}, eid:true, keyVisa:false, allowance:30, t:0}, S.sh.cfg || {});
+S.sync = Object.assign({url:'', room:'', on:false}, S.sync || {});
+const SH = () => S.sh;
+const cfg = () => S.sh.cfg;
+const touchCfg = () => { cfg().t = Date.now(); };
+const save = (push = true) => { localStorage.setItem(KEY, JSON.stringify(S)); if (push) Sync.push(); };
+const N = who => esc((cfg().names || {})[who] || (who === 'c' ? 'Corrie' : 'Layla'));
+const noteOf = name => (SH().notes[name] && SH().notes[name].text) || '';
+const byLine = e => e && e.by ? ` · ♥ ${N(e.by)}` : '';
+const picksOn = () => Object.entries(SH().picks).filter(([, p]) => p.on);
 
 /* What each of you actually faces, after the Emirates ID and any US/UK/Schengen visa she holds. */
 function visa(c, who) {
   const base = c.v[who]; let eff = base, via = null, maybe = null;
   if (who === 'l') {
     const r = RESIDENCY[c.name];
-    if (r && S.eid && r.SY && RANK[r.SY] < RANK[eff]) { if (r.sure) { eff = r.SY; via = 'eid'; } else maybe = r.SY; }
+    if (r && cfg().eid && r.SY && RANK[r.SY] < RANK[eff]) { if (r.sure) { eff = r.SY; via = 'eid'; } else maybe = r.SY; }
     const k = KEY_VISA[c.name];
-    if (S.keyVisa && k && RANK[k] < RANK[eff]) { eff = k; via = 'key'; }
+    if (cfg().keyVisa && k && RANK[k] < RANK[eff]) { eff = k; via = 'key'; }
   }
   return {base, eff, via, maybe};
 }
@@ -113,7 +134,7 @@ const I = {
 /* ───────── shared bits ───────── */
 const chip = (on, act, val, text, extra = '') => `<button class="chip ${on ? 'on' : ''} ${extra}" data-act="${act}" data-v="${esc(val)}">${text}</button>`;
 const pill = (code, who) => `<span class="pill v-${code}">${who ? `<span class="who">${who}</span>` : ''}${VSHORT[code]}</span>`;
-const isFav = c => !!S.favs[c.name];
+const isFav = c => !!(SH().favs[c.name] && SH().favs[c.name].on);
 
 function row(c, opts = {}) {
   const m = opts.month || CUR_M;
@@ -131,7 +152,7 @@ const list = arr => arr.length ? `<div class="list">${arr.join('')}</div>` : `<d
 
 function header(kicker, title, sub) {
   return `<header class="top wrap"><div class="toprow"><div class="brand">${I.plane.replace('<svg', '<svg width="16" height="16"')} AWAY</div><div class="sp"></div>
-    <button class="iconbtn" data-act="settings" aria-label="Settings">${I.gear}</button></div>
+    ${S.sync.on ? `<span class="dot" id="syncdot" data-s="${Sync.status}" title="${Sync.words()}"></span>` : ''}<button class="iconbtn" data-act="settings" aria-label="Settings">${I.gear}</button></div>
     <h1 class="title">${title}</h1>${sub ? `<p class="sub">${sub}</p>` : ''}</header>`;
 }
 
@@ -166,6 +187,7 @@ function viewExplore() {
   base.forEach(c => counts[grp(eff(c, f.vwho))]++);
   const res = sorted(filtered(false));
   return header('', `Where can we <em>go?</em>`, `${C.length} countries · visas for both passports · flight times from DXB`) + `<main class="wrap">
+    ${S.sync.on && !S.me ? `<div class="card"><b>Which of you is this phone?</b><div class="small" style="margin:2px 0 10px">So the other phone can see who saved what.</div><div class="chips">${chip(false, 'me', 'c', N('c'))}${chip(false, 'me', 'l', N('l'))}</div></div>` : ''}
     <label class="search">${I.search}<input id="q" type="search" placeholder="Search a country or city" value="${esc(f.q)}" autocomplete="off"></label>
 
     <div class="label">Visas for</div>
@@ -268,8 +290,8 @@ function viewDays() {
   const t = today();
   const up = UAE_HOLIDAYS.filter(h => D(h.e) >= t);
   const next = up[0];
-  const used = Object.values(S.leave.picks).reduce((s, n) => s + n, 0);
-  const left = S.leave.allowance - used;
+  const used = picksOn().reduce((s, [, p]) => s + p.n, 0);
+  const left = cfg().allowance - used;
   const cards = up.map(h => {
     const opts = breakOptions(h);
     const s = D(h.s), e = D(h.e), inDays = Math.round((s - t) / 864e5);
@@ -282,7 +304,7 @@ function viewDays() {
       ${stripFor(best)}
       <div class="legend"><span><i style="background:var(--accent)"></i>Holiday</span><span><i style="background:var(--voa-bg);outline:1px solid var(--voa)"></i>Weekend</span><span><i style="background:var(--evisa-bg);outline:1px dashed var(--evisa)"></i>Leave</span></div>
       ${opts.map(o => {
-        const on = S.leave.picks[o.key] !== undefined;
+        const on = !!(SH().picks[o.key] && SH().picks[o.key].on);
         return `<div class="opt"><b>${o.days}d</b><div class="sp"><div>${fmt(o.a)} – ${fmt(o.b)}</div><div class="small">${leaveText(o)}</div></div>
           ${o.leave.length ? `<button class="chip ${on ? 'on' : ''}" data-act="pick" data-v="${o.key}" data-n="${o.leave.length}" data-h="${h.s}">${on ? 'Planned' : 'Plan it'}</button>` : ''}
           <button class="chip" data-act="whereto" data-v="${o.days}|${o.a.getMonth() + 1}">Where?</button></div>`;
@@ -293,8 +315,8 @@ function viewDays() {
     ${next ? `<div class="hero sea"><div class="big">${Math.max(0, Math.round((D(next.s) - t) / 864e5))}</div><h2>days to ${esc(next.n)}</h2>
       <p>${fmt(D(next.s))} ${D(next.s).getFullYear()}. Up to ${breakOptions(next).slice(-1)[0].days} days away for ${breakOptions(next).slice(-1)[0].leave.length} days of leave.</p></div>` : ''}
     <div class="card"><div style="display:flex;align-items:center;gap:12px">
-      <div style="flex:1"><b>Annual leave</b><div class="small">${used} planned · ${left} left of ${S.leave.allowance}</div></div>
-      <input class="txt" id="allow" type="number" min="0" max="60" value="${S.leave.allowance}" style="width:80px;text-align:center">
+      <div style="flex:1"><b>Annual leave</b><div class="small">${used} planned · ${left} left of ${cfg().allowance}</div></div>
+      <input class="txt" id="allow" type="number" min="0" max="60" value="${cfg().allowance}" style="width:80px;text-align:center">
     </div></div>
     ${cards}
     <p class="small">Weekend shown as Saturday–Sunday. Islamic holidays follow the moon and are confirmed a few days ahead, so keep refundable bookings until then. Flights around Eid and National Day fill early.</p>
@@ -346,12 +368,12 @@ function viewPlan() {
 
 /* ───────── SAVED ───────── */
 function viewSaved() {
-  const favs = C.filter(isFav).sort((a, b) => (S.favs[a.name] || 0) - (S.favs[b.name] || 0));
+  const favs = C.filter(isFav).sort((a, b) => SH().favs[b.name].t - SH().favs[a.name].t);
   const goodNow = favs.filter(c => season(c, CUR_M) === 'good');
   return header('', `Our <em>list</em>`, favs.length ? `${favs.length} saved · ${goodNow.length} good this month` : 'Tap the heart on any country to keep it here.') + `<main class="wrap">
     ${favs.length ? `
       ${goodNow.length ? `<div class="hero ink"><h2>Good right now from our list</h2><p>${goodNow.map(c => flagOf(c.iso) + ' ' + esc(c.name)).join(' · ')}</p></div>` : ''}
-      ${list(favs.map(c => row(c, {metaExtra:`best ${monthsText(c.best)}${S.notes[c.name] ? ' · 📝' : ''}`})))}
+      ${list(favs.map(c => row(c, {metaExtra:`best ${monthsText(c.best)}${noteOf(c.name) ? ' · 📝' : ''}${byLine(SH().favs[c.name])}`})))}
       <div class="btns"><button class="btn" data-act="sharelist">${I.share} Share our list</button><button class="btn" data-act="tab" data-v="explore">Add more</button></div>`
     : `<div class="card empty">${I.heartO.replace('<svg', '<svg width="40" height="40"')}<p>Nothing saved yet.</p><button class="btn primary" data-act="tab" data-v="explore">Find somewhere</button></div>`}
   </main>`;
@@ -367,7 +389,7 @@ function visaCard(c, who) {
   else if (v.via === 'key') extra += `<div class="up">🛂 <b>With her US, UK or Schengen visa.</b> On the passport alone: ${VLABEL[v.base]}. Conditions vary (multi-entry, validity, already used once), so confirm before booking.</div>`;
   if (v.maybe) extra += `<div class="up">🪪 <b>Maybe ${VLABEL[v.maybe].toLowerCase()} with the Emirates ID.</b> ${esc(r.t)}</div>`;
   else if (r && v.via !== 'eid') extra += `<div class="up">🪪 ${esc(r.t)}</div>`;
-  if (who === 'l' && !S.keyVisa && KEY_VISA[c.name] && RANK[KEY_VISA[c.name]] < RANK[v.eff]) extra += `<div class="up">🛂 If she holds a valid US, UK or Schengen visa, this becomes much easier. Switch that on in settings.</div>`;
+  if (who === 'l' && !cfg().keyVisa && KEY_VISA[c.name] && RANK[KEY_VISA[c.name]] < RANK[v.eff]) extra += `<div class="up">🛂 If she holds a valid US, UK or Schengen visa, this becomes much easier. Switch that on in settings.</div>`;
   return `<div class="visacard v-${v.eff}"><div class="who">${N(who)} · ${pass}</div><h3>${VLABEL[v.eff]}</h3><p>${VHOW[v.eff]}</p>${extra}</div>`;
 }
 function verdict(c) {
@@ -376,7 +398,7 @@ function verdict(c) {
 }
 function openCountry(i, push = true) {
   const c = byIdx(i); if (!c) return;
-  const sh = $('#sheet');
+  const sh = $('#sheet'); sh.dataset.view = 'country';
   const months = MONS.map((m, k) => `<i class="${season(c, k + 1) === 'good' ? 'good' : season(c, k + 1) === 'ok' ? 'ok' : ''} ${k + 1 === CUR_M ? 'now' : ''}">${m[0]}</i>`).join('');
   const flights = `https://www.google.com/travel/flights?q=${encodeURIComponent(`Flights from DXB to ${c.city}${c.direct ? ' nonstop' : ''}`)}`;
   sh.innerHTML = `<div class="bar"><button class="iconbtn" data-act="close" aria-label="Back">${I.back}</button><div class="sp"></div>
@@ -415,7 +437,8 @@ function openCountry(i, push = true) {
       <div class="btns" id="mapbtns"></div>
 
       <div class="label">Our notes</div>
-      <textarea class="notes" id="cnote" data-c="${esc(c.name)}" placeholder="Hotels, who recommended it, when we want to go…">${esc(S.notes[c.name] || '')}</textarea>
+      <textarea class="notes" id="cnote" data-c="${esc(c.name)}" placeholder="Hotels, who recommended it, when we want to go…">${esc(noteOf(c.name))}</textarea>
+      ${SH().notes[c.name] && SH().notes[c.name].by && noteOf(c.name) ? `<p class="small">Last edited by ${N(SH().notes[c.name].by)}</p>` : ''}
 
       <div class="label">Double-check</div>
       <div class="btns">
@@ -424,7 +447,7 @@ function openCountry(i, push = true) {
       </div>
       <p class="small">Visa data last checked ${VISA_CHECKED}. Rules change. Confirm with the embassy or airline before paying for anything you cannot refund.</p>
     </div>`;
-  sh.scrollTop = 0;
+  if (push) sh.scrollTop = 0;
   sh.classList.add('open');
   if (push) history.pushState({c:c.i}, '', '#' + encodeURIComponent(c.name));
   requestAnimationFrame(() => drawMap(c));
@@ -450,21 +473,156 @@ function drawMap(c) {
     <a class="btn" target="_blank" rel="noopener" href="${at('cafes')}">☕ Cafés</a>`;
   box.dataset.c = c.i;
 }
-function closeSheet() { $('#sheet').classList.remove('open'); render(); }
+function closeSheet() { const sh = $('#sheet'); sh.classList.remove('open'); sh.dataset.view = ''; $('#mapbox') && ($('#mapbox').dataset.c = ''); render(); }
+
+
+/* ───────── both phones ─────────
+   The same Firebase Realtime Database that Life's Planning uses, in its own slot
+   (/rooms/<code>-away) so neither app can overwrite the other. Reads stream over
+   server-sent events with an 8-second poll as backup; writes are PATCHes of only
+   the entries that changed, so two phones editing at once never wipe each other. */
+function cleanDbUrl(raw) {
+  let u = (raw || '').trim().replace(/\s+/g, '');
+  if (!u) return '';
+  if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+  try { const p = new URL(u); return p.protocol + '//' + p.host; } catch (e) { return u.replace(/\/+$/, ''); }
+}
+function setPath(obj, path, val) {
+  const parts = path.split('/').filter(Boolean);
+  if (!parts.length) return val;
+  let o = obj;
+  parts.slice(0, -1).forEach(p => { o = o[p] = (o[p] && typeof o[p] === 'object') ? o[p] : {}; });
+  o[parts[parts.length - 1]] = val;
+  return obj;
+}
+function sharedEntries(doc) {
+  const out = [];
+  for (const k of ['favs', 'notes', 'picks']) for (const [id, v] of Object.entries((doc && doc[k]) || {})) if (v && typeof v === 'object') out.push([k + '/' + id, v]);
+  if (doc && doc.cfg && typeof doc.cfg === 'object') out.push(['cfg', doc.cfg]);
+  return out;
+}
+const Sync = {
+  es:null, status:'off', poll:null, timer:null, ready:false, remoteT:{}, busy:false,
+  base() { const s = S.sync; if (!s.on || !s.url || !s.room) return null; return cleanDbUrl(s.url) + '/rooms/' + encodeURIComponent(s.room + '-away'); },
+  start() {
+    this.stop(); const b = this.base(); if (!b) { this.paint(); return; }
+    this.status = 'connecting'; this.ready = false; this.remoteT = {}; this.paint();
+    try {
+      if (typeof EventSource !== 'undefined') {
+        const es = new EventSource(b + '.json'); this.es = es;
+        es.addEventListener('put', e => this.incoming(e, false));
+        es.addEventListener('patch', e => this.incoming(e, true));
+        es.onerror = () => { if (this.status === 'live') { this.status = 'waiting'; this.paint(); } };
+      }
+    } catch (e) {}
+    this.poll = setInterval(() => this.pull(), 8000);
+    this.pull();
+  },
+  stop() { if (this.es) { try { this.es.close(); } catch (e) {} this.es = null; } clearInterval(this.poll); this.poll = null; this.status = 'off'; this.ready = false; },
+  async pull() {
+    const b = this.base(); if (!b) return;
+    try {
+      const r = await fetch(b + '.json?t=' + Date.now(), {cache:'no-store'});
+      if (!r.ok) { this.status = r.status === 401 || r.status === 403 ? 'denied' : 'error'; this.paint(); return; }
+      this.receive(await r.json() || {});
+      this.status = 'live'; this.ready = true; this.paint(); this.push(true);
+    } catch (e) { this.status = 'waiting'; this.paint(); }
+  },
+  incoming(e, isPatch) {
+    let m; try { m = JSON.parse(e.data); } catch (err) { return; }
+    if (!m || !m.path) return;
+    let doc = {};
+    if (isPatch) Object.entries(m.data || {}).forEach(([k, v]) => setPath(doc, m.path + '/' + k, v));
+    else doc = m.path === '/' ? (m.data || {}) : setPath({}, m.path, m.data);
+    this.receive(doc);
+    if (this.status !== 'live') { this.status = 'live'; this.paint(); }
+  },
+  receive(doc) {
+    const news = [];
+    for (const [path, v] of sharedEntries(doc)) {
+      const t = +v.t || 0;
+      this.remoteT[path] = Math.max(this.remoteT[path] || 0, t);
+      const [k, ...rest] = path.split('/'); const id = rest.join('/');
+      const local = k === 'cfg' ? cfg() : SH()[k][id];
+      if (!local || t > (+local.t || 0)) {
+        if (k === 'cfg') S.sh.cfg = Object.assign({}, cfg(), v, {names:Object.assign({}, cfg().names, v.names || {})});
+        else SH()[k][id] = v;
+        news.push([k, id, v]);
+      }
+    }
+    if (!news.length) return;
+    save(false);
+    const mine = news.filter(([, , v]) => v.by && v.by !== S.me);
+    const fav = mine.find(([k, , v]) => k === 'favs' && v.on);
+    toast(fav ? `${N(fav[2].by)} saved ${fav[1]}` : mine.find(([k]) => k === 'notes') ? `${N(mine.find(([k]) => k === 'notes')[2].by)} added a note` : 'Updated from the other phone');
+    render(); refreshSheet();
+  },
+  push(now = false) {
+    if (!this.base() || !this.ready) return;
+    clearTimeout(this.timer);
+    const go = async () => {
+      if (this.busy) { this.timer = setTimeout(go, 600); return; }
+      const body = {};
+      for (const [path, v] of sharedEntries(S.sh)) if ((+v.t || 0) > (this.remoteT[path] || 0)) body[path] = v;
+      if (!Object.keys(body).length) return;
+      this.busy = true;
+      try {
+        const r = await fetch(this.base() + '.json', {method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+        if (r.ok) { Object.entries(body).forEach(([p, v]) => { this.remoteT[p] = +v.t || 0; }); this.status = 'live'; }
+        else this.status = r.status === 401 || r.status === 403 ? 'denied' : 'error';
+      } catch (e) { this.status = 'waiting'; }
+      this.busy = false; this.paint();
+    };
+    now ? go() : (this.timer = setTimeout(go, 700));
+  },
+  words() { return {live:'Both phones in sync', connecting:'Connecting…', waiting:'Offline: will catch up', denied:'Database refused us', error:'Sync needs attention', off:'Not syncing'}[this.status]; },
+  paint() {
+    const d = document.getElementById('syncdot'); if (d) { d.dataset.s = this.status; d.title = this.words(); }
+    const p = document.getElementById('syncstate'); if (p) p.textContent = this.words();
+  }
+};
+/* If Life's Planning is open on this same site and already synced, borrow its connection. */
+function lifesPlanningSync() {
+  try { const lp = JSON.parse(localStorage.getItem('lifesplanning.v1') || 'null'); const s = lp && lp.settings && lp.settings.sync; return s && s.url && s.room ? s : null; } catch (e) { return null; }
+}
+function refreshSheet() {
+  const box = $('#mapbox'), sh = $('#sheet');
+  if (!sh.classList.contains('open') || (document.activeElement && document.activeElement.id === 'cnote')) return;
+  if (box && box.dataset.c) { const y = sh.scrollTop; openCountry(box.dataset.c, false); sh.scrollTop = y; }
+  else if (sh.dataset.view === 'settings') { const y = sh.scrollTop; openSettings(false); sh.scrollTop = y; }
+}
 
 /* ───────── SETTINGS ───────── */
 function openSettings(push = true) {
   const sh = $('#sheet');
   const sw = (act, on, t, s) => `<div class="toggle" data-act="${act}"><div class="switch ${on ? 'on' : ''}"></div><div><b>${t}</b><div class="small">${s}</div></div></div>`;
+  const lp = lifesPlanningSync();
+  const linked = S.sync.on && S.sync.url && S.sync.room;
+  const syncCard = linked ? `<div class="card">
+      <div style="display:flex;align-items:center;gap:10px"><span class="dot" data-s="${Sync.status}"></span><b id="syncstate">${Sync.words()}</b></div>
+      <div class="small" style="margin:6px 0 12px">Saved countries, notes, leave plans, names and the visa switches are shared. Filters and the theme stay on each phone. Code ends …${esc(String(S.sync.room).slice(-6))}.</div>
+      <div class="btns"><button class="btn primary" data-act="sendlink">${I.share} Send link to the other phone</button><button class="btn" data-act="unsync">Stop syncing</button></div></div>`
+    : `<div class="card">
+      <b>Sync with the other phone</b>
+      <div class="small" style="margin:4px 0 12px">Uses the same Firebase database as Life's Planning. ${lp ? 'Life\'s Planning on this phone is already connected, so this is one tap.' : 'Paste the database address and the shared code from Life\'s Planning (Settings → Both phones), or open the link the other phone sends you.'}</div>
+      ${lp ? `<button class="btn primary block" data-act="uselp">Use the Life's Planning connection</button><p class="small" style="text-align:center">or enter it by hand</p>` : ''}
+      <input class="txt" id="sy-url" placeholder="https://your-project-default-rtdb.firebaseio.com" value="${esc(S.sync.url)}" autocapitalize="off" autocorrect="off">
+      <input class="txt" id="sy-room" placeholder="Shared code" value="${esc(S.sync.room)}" style="margin-top:8px" autocapitalize="off" autocorrect="off">
+      <button class="btn ink block" data-act="dosync" style="margin-top:10px">Connect</button></div>`;
+  sh.dataset.view = 'settings';
   sh.innerHTML = `<div class="bar"><button class="iconbtn" data-act="close">${I.back}</button><div class="sp"></div></div>
   <div class="wrap"><h1 class="title">Settings</h1>
+    <div class="label">Both phones</div>
+    ${syncCard}
+    <div class="label">This phone belongs to</div>
+    <div class="chips">${chip(S.me === 'c', 'me', 'c', N('c'))}${chip(S.me === 'l', 'me', 'l', N('l'))}</div>
     <div class="label">The two of you</div>
     <div class="card"><div class="small">South African passport</div><input class="txt" id="nc" value="${N('c')}">
       <div class="small" style="margin-top:12px">Syrian passport</div><input class="txt" id="nl" value="${N('l')}"></div>
     <div class="label">What we hold</div>
     <div class="card">
-      ${sw('eid', S.eid, 'Count our Emirates ID', 'UAE residency opens Georgia, Jordan, Bahrain, Kuwait, Qatar and the Philippines to a Syrian passport.')}
-      ${sw('keyVisa', S.keyVisa, `${N('l')} holds a valid US, UK or Schengen visa`, 'Opens much of the Balkans and Latin America. Conditions vary.')}
+      ${sw('eid', cfg().eid, 'Count our Emirates ID', 'UAE residency opens Georgia, Jordan, Bahrain, Kuwait, Qatar and the Philippines to a Syrian passport.')}
+      ${sw('keyVisa', cfg().keyVisa, `${N('l')} holds a valid US, UK or Schengen visa`, 'Opens much of the Balkans and Latin America. Conditions vary.')}
     </div>
     <div class="label">Look</div>
     <div class="chips">${chip(S.theme === 'auto', 'theme', 'auto', 'Match phone')}${chip(S.theme === 'light', 'theme', 'light', 'Light')}${chip(S.theme === 'dark', 'theme', 'dark', 'Dark')}</div>
@@ -472,7 +630,7 @@ function openSettings(push = true) {
     <div class="card small">Visa rules for ${C.length} countries, checked ${VISA_CHECKED}. Flight times are typical from DXB. Fares are typical return economy per person in AED, and real prices move a lot. "Direct" means Emirates, flydubai or the national carrier flew it nonstop in 2026. Weather windows are the usual best months. Everything is saved on this phone only.</div>
     <button class="btn block" data-act="reset" style="margin-top:8px">Reset filters</button>
   </div>`;
-  sh.scrollTop = 0; sh.classList.add('open');
+  if (push) sh.scrollTop = 0; sh.classList.add('open');
   if (push) history.pushState({s:1}, '', '#settings');
 }
 
@@ -488,7 +646,7 @@ function render() {
   $('#app').innerHTML = view();
   const sort = $('#sort'); if (sort) sort.value = S.f.sort;
   document.querySelectorAll('#app .chips').forEach(row => { const on = row.querySelector('.chip.on'); if (on && on.offsetLeft + on.offsetWidth > row.clientWidth) row.scrollLeft = on.offsetLeft - 18; });
-  const nf = Object.keys(S.favs).length;
+  const nf = C.filter(isFav).length;
   $('#tabs').innerHTML = TABS.map(([id, t]) => `<button class="${S.tab === id ? 'on' : ''}" data-act="tab" data-v="${id}">${I[id]}${id === 'saved' && nf ? `<span class="badge">${nf}</span>` : ''}${t}</button>`).join('');
 }
 function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1800); }
@@ -502,7 +660,9 @@ document.addEventListener('click', e => {
   if (fav) {
     e.stopPropagation();
     const c = byIdx(fav.dataset.fav);
-    if (S.favs[c.name]) { delete S.favs[c.name]; toast('Removed from our list'); } else { S.favs[c.name] = Date.now(); toast('Saved to our list'); }
+    const was = isFav(c);
+    SH().favs[c.name] = {on:!was, t:Date.now(), by:S.me || ''};
+    toast(was ? 'Removed from our list' : 'Saved to our list');
     save();
     if ($('#sheet').classList.contains('open')) { fav.classList.toggle('on', isFav(c)); fav.innerHTML = isFav(c) ? I.heart : I.heartO; }
     render(); return;
@@ -531,7 +691,10 @@ document.addEventListener('click', e => {
     case 'pwho': S.plan.who = v; break;
     case 'budget': S.plan.budget = +v; break;
     case 'embassy': S.plan.embassy = !S.plan.embassy; break;
-    case 'pick': { if (S.leave.picks[v] !== undefined) delete S.leave.picks[v]; else { Object.keys(S.leave.picks).filter(k => k.startsWith(el.dataset.h + '|')).forEach(k => delete S.leave.picks[k]); S.leave.picks[v] = +el.dataset.n; } break; }
+    case 'pick': {
+      const P = SH().picks, t = Date.now(), was = !!(P[v] && P[v].on);
+      Object.keys(P).filter(k => k.startsWith(el.dataset.h + '|') && P[k].on).forEach(k => { P[k] = {on:false, n:P[k].n, t}; });
+      P[v] = {on:!was, n:+el.dataset.n, t, by:S.me || ''}; break; }
     case 'whereto': { const [days, m] = v.split('|').map(Number); S.plan.kind = kindFor(days); S.plan.month = m; S.tab = 'plan'; window.scrollTo(0, 0); break; }
     case 'sharelist': {
       const favs = C.filter(isFav);
@@ -541,9 +704,22 @@ document.addEventListener('click', e => {
     case 'radius': { mapRadius = +v; document.querySelectorAll('#radseg button').forEach(b => b.classList.toggle('on', +b.dataset.v === mapRadius)); const c = byIdx($('#mapbox').dataset.c); drawMap(c); return; }
     case 'close': history.back(); return;
     case 'settings': openSettings(); return;
-    case 'eid': S.eid = !S.eid; save(); el.querySelector('.switch').classList.toggle('on', S.eid); render(); return;
-    case 'keyVisa': S.keyVisa = !S.keyVisa; save(); el.querySelector('.switch').classList.toggle('on', S.keyVisa); render(); return;
+    case 'eid': cfg().eid = !cfg().eid; touchCfg(); save(); el.querySelector('.switch').classList.toggle('on', cfg().eid); render(); return;
+    case 'keyVisa': cfg().keyVisa = !cfg().keyVisa; touchCfg(); save(); el.querySelector('.switch').classList.toggle('on', cfg().keyVisa); render(); return;
     case 'theme': S.theme = v; save(); applyTheme(); openSettings(false); return;
+    case 'me': S.me = v; save(false); toast(`This is ${N(v)}'s phone`); render(); if ($('#sheet').dataset.view === 'settings') openSettings(false); return;
+    case 'uselp': { const lp = lifesPlanningSync(); if (lp) { S.sync = {url:cleanDbUrl(lp.url), room:lp.room, on:true}; save(false); Sync.start(); openSettings(false); toast('Connected'); } return; }
+    case 'dosync': {
+      const url = cleanDbUrl($('#sy-url').value), room = $('#sy-room').value.trim();
+      if (!/firebaseio\.com$|firebasedatabase\.app$/i.test(url)) { toast('That address should end in firebaseio.com or firebasedatabase.app'); return; }
+      if (!room) { toast('Add the shared code'); return; }
+      S.sync = {url, room, on:true}; save(false); Sync.start(); openSettings(false); return;
+    }
+    case 'unsync': if (confirm('Stop syncing this phone? Everything stays on it.')) { S.sync.on = false; save(false); Sync.stop(); openSettings(false); render(); } return;
+    case 'sendlink': {
+      const link = location.href.split('#')[0] + '#s=' + btoa(JSON.stringify({u:S.sync.url, r:S.sync.room}));
+      share('Away: our holiday planner', 'Open this on your phone to join our holiday planner:', link); return;
+    }
     case 'reset': S.f = structuredClone(DEF.f); S.now = structuredClone(DEF.now); S.plan = structuredClone(DEF.plan); save(); toast('Filters reset'); return;
   }
   save(); render();
@@ -552,9 +728,10 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter') { const o = e
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.id === 'q') { S.f.q = t.value; save(); const pos = t.selectionStart; render(); const q = $('#q'); q.focus(); q.setSelectionRange(pos, pos); }
-  else if (t.id === 'cnote') { const k = t.dataset.c; if (t.value.trim()) S.notes[k] = t.value; else delete S.notes[k]; save(); }
-  else if (t.id === 'nc' || t.id === 'nl') { S.names[t.id === 'nc' ? 'c' : 'l'] = t.value.trim() || DEF.names[t.id === 'nc' ? 'c' : 'l']; save(); render(); }
-  else if (t.id === 'allow') { S.leave.allowance = Math.max(0, +t.value || 0); save(); }
+  else if (t.id === 'cnote') { SH().notes[t.dataset.c] = {text:t.value, t:Date.now(), by:S.me || ''}; save(); }
+  else if (t.id === 'nc' || t.id === 'nl') { const w = t.id === 'nc' ? 'c' : 'l'; cfg().names = Object.assign({}, cfg().names, {[w]:t.value.trim() || DEF.names[w]}); touchCfg(); save(); render(); }
+  else if (t.id === 'allow') { cfg().allowance = Math.max(0, +t.value || 0); touchCfg(); save(); }
+  else if (t.id === 'sy-url' || t.id === 'sy-room') { /* read on Connect */ }
 });
 document.addEventListener('change', e => {
   if (e.target.id === 'sort') { S.f.sort = e.target.value; save(); render(); }
@@ -564,7 +741,22 @@ addEventListener('popstate', () => { if ($('#sheet').classList.contains('open'))
 addEventListener('resize', () => { const box = $('#mapbox'); if (box && box.dataset.c) drawMap(byIdx(box.dataset.c)); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 
+/* a setup link from the other phone, or the Life's Planning connection on this site */
+if (location.hash.startsWith('#s=')) {
+  try {
+    const {u, r} = JSON.parse(atob(location.hash.slice(3)));
+    if (u && r && confirm('Join the shared holiday planner on this phone?\n\nBoth phones will see the same saved countries, notes and plans.')) {
+      S.sync = {url:cleanDbUrl(u), room:r, on:true}; save(false); setTimeout(() => toast('Joined. Now tell it whose phone this is.'), 600);
+    }
+  } catch (e) {}
+  history.replaceState(null, '', location.pathname);
+} else if (!S.sync.url && lifesPlanningSync()) {
+  const lp = lifesPlanningSync(); S.sync = {url:cleanDbUrl(lp.url), room:lp.room, on:true}; save(false);
+}
 render();
+Sync.start();
+addEventListener('online', () => { if (S.sync.on) Sync.start(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.sync.on) Sync.pull(); });
 if (location.hash && location.hash !== '#settings') {
   const n = decodeURIComponent(location.hash.slice(1)); const c = C.find(x => x.name === n);
   if (c) { history.replaceState(null, '', location.pathname); openCountry(c.i); }
