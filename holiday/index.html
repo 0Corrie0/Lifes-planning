@@ -220,7 +220,11 @@ select.txt{height:46px;font-size:15px}
 .pdot{width:12px;height:12px;border-radius:50%;flex:none;margin:0 4px;box-shadow:0 0 0 2px var(--card),0 0 0 3px var(--line)}
 .pcard h3{margin:0}
 /* been there */
-.bemap{height:300px;border-radius:20px;overflow:hidden;background:#AAD3DF;margin:4px 0 6px;z-index:0;box-shadow:var(--shadow)}
+.bemap{height:380px;border-radius:24px;overflow:hidden;background-color:#02040a;margin:4px 0 6px;position:relative;box-shadow:var(--shadow);touch-action:none}
+.gmsg{position:absolute;inset:0;display:grid;place-items:center;color:#cfe3ff;font-size:14px;text-align:center;padding:20px}
+.gpin{position:relative;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.95);display:grid;place-items:center;font-size:17px;box-shadow:0 0 0 2px #FFC93C,0 0 14px rgba(255,201,60,.8);cursor:pointer;transform:translate(-50%,-50%);transition:opacity .25s}
+.gpin i{position:absolute;top:-7px;right:-10px;background:#E4572E;color:#fff;font:700 10px/16px Inter,sans-serif;min-width:16px;height:16px;border-radius:8px;text-align:center;padding:0 3px;font-style:normal}
+[data-theme="dark"] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9)}
 .trmap{height:240px;border-radius:18px;overflow:hidden;margin:10px 0;z-index:0}
 .bpin{position:relative;width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:20px;box-shadow:0 2px 6px rgba(0,0,0,.3);border:2px solid #E4572E}
 .bpin i{position:absolute;top:-6px;right:-8px;background:#E4572E;color:#fff;font:700 10px/16px var(--body);min-width:16px;height:16px;border-radius:8px;text-align:center;padding:0 3px;font-style:normal}
