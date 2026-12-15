@@ -458,7 +458,7 @@ function beenList() {
   }).filter(Boolean).sort((x, y) => (y.last || '').localeCompare(x.last || '') || y.t - x.t);
 }
 const isBeen = name => memsIn(name).length > 0 || tripList().some(t => t.country === name);
-let BEmap = null, TRmap = null;
+let TRmap = null;
 function viewMems() {
   const been = beenList(), all = mems();
   const fires = all.filter(m => m.r === 3).sort((a, b) => b.t - a.t);
@@ -492,20 +492,94 @@ const fmtMonth = s => { const [y, m] = s.split('-'); return `${MONS[+m - 1]} ${y
 const tripSub = t => [`${t.mems.length} ${t.mems.length === 1 ? 'memory' : 'memories'}`, ...t.mems.filter(m => m.k === 'stay').slice(0, 2).map(m => '🛏 ' + m.name)].join(' · ');
 const pinIcon = b => { const nt = b.trips.filter(t => !t.undated).length;
   return L.divIcon({className:'', html:`<div class="bpin"><span>${flagOf(b.c.iso)}</span>${nt > 1 ? `<i>${nt}×</i>` : ''}</div>`, iconSize:[34, 34], iconAnchor:[17, 17]}); };
+/* OpenStreetMap's own tiles: free, no key. Dark mode inverts them in CSS. */
 function tiles(map) {
-  const dark = document.documentElement.dataset.theme === 'dark';
-  return L.tileLayer(`https://{s}.basemaps.cartocdn.com/${dark ? 'dark_all' : 'rastertiles/voyager'}/{z}/{x}/{y}{r}.png`,
-    {subdomains:'abcd', maxZoom:20, attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · © <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map);
+  return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    {maxZoom:19, attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
 }
-function initBeenMap() {
-  if (BEmap) { BEmap.remove(); BEmap = null; }
-  const el = $('#bemap'); if (!el || typeof L === 'undefined') return;
-  BEmap = L.map(el, {zoomControl:false, worldCopyJump:true, minZoom:1, zoomSnap:0.5}).setView([25, 30], 1);
-  tiles(BEmap);
+/* The Been there globe: NASA Blue Marble with clouds, turning slowly, a flag on
+   every country we've been to and a gold arc home to Dubai. Built once and
+   reused, so syncing or switching tabs doesn't restart it. */
+let GLOBE = null, globeBox = null, globeLib = null;
+const DXB = {lat:25.25, lng:55.36};
+function loadGlobe() {
+  if (window.Globe) return Promise.resolve();
+  return globeLib = globeLib || new Promise((ok, no) => { const s = document.createElement('script'); s.src = './vendor/globe/globe.gl.min.js'; s.onload = ok; s.onerror = () => { globeLib = null; no(); }; document.head.appendChild(s); });
+}
+const webgl = () => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } };
+let starsURL = '';
+function stars() {
+  if (starsURL) return starsURL;
+  const c = document.createElement('canvas'); c.width = 600; c.height = 600; const x = c.getContext('2d');
+  for (let i = 0; i < 260; i++) { const r = Math.random() * 1.2 + .2; x.fillStyle = `rgba(255,255,255,${Math.random() * .7 + .2})`; x.beginPath(); x.arc(Math.random() * 600, Math.random() * 600, r, 0, 7); x.fill(); }
+  return starsURL = c.toDataURL();
+}
+/* Countries on the globe are tappable: one we've been to opens our trips there,
+   any other opens its page in Explore. Ours are tinted gold. */
+let globeShapes = null, globeTap = '';
+function countryByIso(iso) {
+  const cands = C.filter(c => c.iso === iso); if (!cands.length) return null;
+  const been = beenList().filter(b => b.c.iso === iso);
+  return been.length ? {c:been[0].c, been:true} : {c:cands.find(c => !c.name.includes('—')) || cands[0], been:false};
+}
+function globeTint(g) {
+  const isos = new Set(beenList().map(b => b.c.iso));
+  g.polygonCapColor(f => f.properties.iso === globeTap ? 'rgba(255,255,255,0.55)' : isos.has(f.properties.iso) ? 'rgba(255,196,60,0.42)' : 'rgba(255,255,255,0.0)')
+   .polygonStrokeColor(f => isos.has(f.properties.iso) ? 'rgba(255,214,102,0.95)' : 'rgba(255,255,255,0.18)')
+   .polygonAltitude(f => isos.has(f.properties.iso) ? 0.009 : 0.004);
+}
+function globeData(g) {
   const been = beenList();
-  been.forEach(b => L.marker([b.c.lat, b.c.lng], {icon:pinIcon(b), title:b.name}).on('click', () => openTrip(b.name)).addTo(BEmap));
-  if (been.length) BEmap.fitBounds(L.latLngBounds(been.map(b => [b.c.lat, b.c.lng])).pad(0.4), {maxZoom:4});
-  setTimeout(() => BEmap && BEmap.invalidateSize(), 50);
+  if (globeShapes) globeTint(g);
+  g.htmlElementsData(been).ringsData(been)
+   .arcsData(been.filter(b => b.c.iso !== 'AE').map(b => ({startLat:DXB.lat, startLng:DXB.lng, endLat:b.c.lat, endLng:b.c.lng})));
+}
+async function initBeenMap() {
+  const el = $('#bemap'); if (!el) return;
+  el.style.backgroundImage = `url(${stars()}), radial-gradient(circle at 50% 45%, #10224a 0%, #050a18 60%, #02040a 100%)`;
+  if (GLOBE && globeBox) { el.appendChild(globeBox); globeData(GLOBE); GLOBE.width(el.clientWidth).height(el.clientHeight); GLOBE.resumeAnimation(); return; }
+  if (!webgl()) { el.innerHTML = '<div class="gmsg">This phone can\'t draw the 3D globe.</div>'; return; }
+  el.innerHTML = '<div class="gmsg">Spinning up the globe…</div>';
+  try { await loadGlobe(); } catch (e) { el.innerHTML = '<div class="gmsg">The globe needs a connection the first time.</div>'; return; }
+  const host = $('#bemap'); if (!host || S.tab !== 'mems') return;
+  if (GLOBE) { initBeenMap(); return; }
+  host.innerHTML = ''; globeBox = document.createElement('div'); host.appendChild(globeBox);
+  const g = Globe({animateIn:true})(globeBox)
+    .width(host.clientWidth).height(host.clientHeight).backgroundColor('rgba(0,0,0,0)')
+    .globeImageUrl('./vendor/globe/earth.jpg').bumpImageUrl('./vendor/globe/bump.jpg')
+    .showAtmosphere(true).atmosphereColor('#8fd3ff').atmosphereAltitude(0.18)
+    .htmlLat(b => b.c.lat).htmlLng(b => b.c.lng).htmlAltitude(0.015)
+    .htmlElement(b => {
+      const nt = b.trips.filter(t => !t.undated).length, d = document.createElement('div');
+      d.className = 'gpin'; d.title = b.name;
+      d.innerHTML = `<span>${flagOf(b.c.iso)}</span>${nt > 1 ? `<i>${nt}×</i>` : ''}`;
+      d.style.pointerEvents = 'auto';
+      d.addEventListener('click', e => { e.stopPropagation(); openTrip(b.name); });
+      return d;
+    })
+    .htmlElementVisibilityModifier((d, on) => { d.style.opacity = on ? 1 : 0; d.style.pointerEvents = on ? 'auto' : 'none'; })
+    .ringLat(b => b.c.lat).ringLng(b => b.c.lng).ringColor(() => t => `rgba(255,200,70,${1 - t})`)
+    .ringMaxRadius(2.6).ringPropagationSpeed(1.4).ringRepeatPeriod(1800)
+    .arcColor(() => ['rgba(255,214,102,0.95)', 'rgba(255,120,60,0.95)']).arcStroke(0.45)
+    .arcDashLength(0.35).arcDashGap(0.15).arcDashInitialGap(() => Math.random()).arcDashAnimateTime(3000).arcAltitudeAutoScale(0.35)
+    .pointsData([DXB]).pointLat('lat').pointLng('lng').pointColor(() => '#FF6B3D').pointAltitude(0.015).pointRadius(0.45);
+  g.polygonSideColor(() => 'rgba(0,0,0,0)').polygonsTransitionDuration(0)
+   .polygonLabel(f => { const m = countryByIso(f.properties.iso); return m ? `<div class="glabel">${flagOf(m.c.iso)} ${esc(m.c.name)}${m.been ? ' · been' : ''}</div>` : ''; })
+   .onPolygonClick(f => {
+     const m = countryByIso(f.properties.iso);
+     if (!m) { toast(f.properties.n === 'United Arab Emirates' ? 'Home 🏠' : f.properties.n); return; }
+     globeTap = f.properties.iso; globeTint(g);
+     setTimeout(() => { globeTap = ''; globeTint(g); if (m.been) openTrip(m.c.name); else openCountry(m.c.i); }, 180);
+   });
+  fetch('./vendor/globe/countries.json').then(r => r.json()).then(j => { globeShapes = j.features; g.polygonsData(globeShapes); globeTint(g); }).catch(() => {});
+  globeData(g);
+  const ctl = g.controls(); ctl.autoRotate = true; ctl.autoRotateSpeed = 0.55; ctl.enablePan = false;
+  ctl.minDistance = 130; ctl.maxDistance = 650; ctl.enableZoom = true; ctl.enableRotate = true; ctl.rotateSpeed = 0.6; ctl.zoomSpeed = 0.8;
+  g.pointOfView({lat:24, lng:42, altitude:2.0});
+  let resume;
+  globeBox.addEventListener('pointerdown', () => { ctl.autoRotate = false; clearTimeout(resume); });
+  globeBox.addEventListener('pointerup', () => { clearTimeout(resume); resume = setTimeout(() => { ctl.autoRotate = true; }, 5000); });
+  GLOBE = g;
 }
 
 /* One country we've been to: every visit, every memory. Bar 1 picks the trip,
@@ -720,7 +794,7 @@ function openNearby(opts, push = true) {
       <div class="seg" id="nbsort" style="margin-top:10px"><button class="${NB.sort === 'known' ? 'on' : ''}" data-act="nbsort" data-v="known">Best known</button><button class="${NB.sort === 'near' ? 'on' : ''}" data-act="nbsort" data-v="near">Nearest</button></div>
       <div id="pcard"></div>
       <div id="nblist"></div>
-      <p class="small">Places from OpenStreetMap, mapped by locals and travellers. Map © OpenStreetMap contributors, © CARTO. There are no star ratings here: tap a place, then Google Maps for reviews.</p>
+      <p class="small">Places from OpenStreetMap, mapped by locals and travellers. Map © OpenStreetMap contributors. There are no star ratings here: tap a place, then Google Maps for reviews.</p>
     </div>`;
   sh.classList.add('open');
   if (opts && push) { sh.scrollTop = 0; history.pushState({n:1}, '', '#nearby'); }
@@ -732,10 +806,8 @@ function openNearby(opts, push = true) {
 }
 function nbMapInit() {
   if (typeof L === 'undefined') { $('#nbmap').innerHTML = '<div class="empty">The map needs a connection.</div>'; return; }
-  const dark = document.documentElement.dataset.theme === 'dark';
   NBmap = L.map('nbmap', {zoomControl:false, attributionControl:true, preferCanvas:true}).setView([NB.lat, NB.lng], 13);
-  L.tileLayer(`https://{s}.basemaps.cartocdn.com/${dark ? 'dark_all' : 'rastertiles/voyager'}/{z}/{x}/{y}{r}.png`,
-    {subdomains:'abcd', maxZoom:20, attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · © <a href="https://carto.com/attributions">CARTO</a>'}).addTo(NBmap);
+  tiles(NBmap);
   NBlayer = L.layerGroup().addTo(NBmap);
   NBmap.on('click', e => { NB.label = 'a pin we dropped'; nbMove(e.latlng.lat, e.latlng.lng); });
   nbDrawCircle();
@@ -1131,7 +1203,7 @@ function applyTheme() {
 function render() {
   applyTheme();
   const view = {explore:viewExplore, now:viewNow, days:viewDays, plan:viewPlan, saved:viewSaved, mems:viewMems}[S.tab] || viewExplore;
-  if (BEmap) { BEmap.remove(); BEmap = null; }
+  if (GLOBE && S.tab !== 'mems') GLOBE.pauseAnimation();
   $('#app').innerHTML = view();
   if (S.tab === 'mems') initBeenMap();
   const sort = $('#sort'); if (sort) sort.value = S.f.sort;
@@ -1285,6 +1357,7 @@ document.addEventListener('change', e => {
   if (e.target.id === 'sort') { S.f.sort = e.target.value; save(); render(); }
   if (e.target.id === 'allow') render();
 });
+addEventListener('resize', () => { const el = $('#bemap'); if (GLOBE && el) GLOBE.width(el.clientWidth).height(el.clientHeight); });
 addEventListener('popstate', () => { const sh = $('#sheet'); if (!sh.classList.contains('open')) return; if (sheetStack.length) { if (NBmap && sh.dataset.view === 'nearby') { NBmap.remove(); NBmap = null; } sheetStack.pop()(); render(); } else closeSheet(); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 
