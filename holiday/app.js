@@ -55,7 +55,7 @@ const DEF = {
   names:{c:'Corrie', l:'Layla'}, eid:true, keyVisa:false, theme:'auto', me:'',
   favs:{}, notes:{}, leave:{allowance:30, picks:{}},
   tab:'explore',
-  f:{q:'', easy:'any', vwho:'l', vtype:'any', fly:'any', region:'All', month:0, direct:false, sort:'az'},
+  f:{q:'', easy:'any', vwho:'both', vtype:'any', fly:'any', region:'All', month:0, direct:false, sort:'az'},
   now:{month:CUR_M, easyOnly:true},
   plan:{kind:'week', month:CUR_M, who:'both', budget:0, embassy:false}
 };
@@ -81,6 +81,7 @@ S.sync = Object.assign({url:'', room:'', on:false}, S.sync || {});
 const SH = () => S.sh;
 const cfg = () => S.sh.cfg;
 const touchCfg = () => { cfg().t = Date.now(); };
+if (!S.f.v2) { S.f.vwho = 'both'; S.f.v2 = 1; }
 const save = (push = true) => { localStorage.setItem(KEY, JSON.stringify(S)); if (push) Sync.push(); };
 const N = who => esc((cfg().names || {})[who] || (who === 'c' ? 'Corrie' : 'Layla'));
 const noteOf = name => (SH().notes[name] && SH().notes[name].text) || '';
@@ -98,7 +99,14 @@ function visa(c, who) {
   }
   return {base, eff, via, maybe};
 }
-const eff = (c, who) => visa(c, who).eff;
+/* Travelling together, the trip is only as easy as the harder of the two passports. */
+function together(c) {
+  const a = visa(c, 'c').eff, b = visa(c, 'l').eff, code = RANK[a] >= RANK[b] ? a : b;
+  const hold = code === 'free' ? null : RANK[a] === RANK[b] ? 'both' : RANK[a] > RANK[b] ? 'c' : 'l';
+  return {code, hold, c:a, l:b};
+}
+const eff = (c, who) => who === 'both' ? together(c).code : visa(c, who).eff;
+const LEAD = {free:'Nothing to arrange', voa:'Sorted on landing', evisa:'Apply online about 2 weeks before', eta:'Apply online a few days before', req:'Apply about 6–8 weeks before', unk:'Check before booking'};
 function easyFor(c) {
   const a = isEasy(eff(c, 'c')), b = isEasy(eff(c, 'l'));
   return a && b ? 'both' : b ? 'l' : a ? 'c' : 'none';
@@ -135,6 +143,8 @@ const I = {
 /* ───────── shared bits ───────── */
 const chip = (on, act, val, text, extra = '') => `<button class="chip ${on ? 'on' : ''} ${extra}" data-act="${act}" data-v="${esc(val)}">${text}</button>`;
 const pill = (code, who) => `<span class="pill v-${code}">${who ? `<span class="who">${who}</span>` : ''}${VSHORT[code]}</span>`;
+const mini = (c, who) => { const v = eff(c, who); return `<b style="color:var(--${grp(v)})">${N(who)[0]}</b> ${v === 'free' ? '✓' : VSHORT[v]}`; };
+const pillT = c => { const t = together(c); return `<span class="pill big v-${t.code}">${t.code === 'free' ? 'No visa for us' : VSHORT[t.code]}</span>`; };
 const isFav = c => !!(SH().favs[c.name] && SH().favs[c.name].on);
 
 function row(c, opts = {}) {
@@ -145,7 +155,7 @@ function row(c, opts = {}) {
     <div class="flag">${flagOf(c.iso)}</div>
     <div class="rmain"><div class="rname">${esc(c.name)}${s === 'good' ? '<span class="season" title="Good weather this month"></span>' : ''}</div>
       <div class="rmeta">${meta.join(' · ')}</div></div>
-    <div class="rvis">${pill(eff(c, 'c'), N('c')[0])}${pill(eff(c, 'l'), N('l')[0])}</div>
+    <div class="rvis">${pillT(c)}<span class="mini">${mini(c, 'c')} · ${mini(c, 'l')}</span></div>
     <button class="heart ${isFav(c) ? 'on' : ''}" data-fav="${c.i}" aria-label="Favourite">${isFav(c) ? I.heart : I.heartO}</button>
   </div>`;
 }
@@ -177,7 +187,7 @@ function sorted(arr) {
     az:(a, b) => a.name.localeCompare(b.name),
     fly:(a, b) => a.hours - b.hours,
     price:(a, b) => a.lo - b.lo,
-    easy:(a, b) => (RANK[eff(a, 'l')] + RANK[eff(a, 'c')]) - (RANK[eff(b, 'l')] + RANK[eff(b, 'c')]) || a.hours - b.hours
+    easy:(a, b) => RANK[eff(a, 'both')] - RANK[eff(b, 'both')] || (RANK[eff(a, 'l')] + RANK[eff(a, 'c')]) - (RANK[eff(b, 'l')] + RANK[eff(b, 'c')]) || a.hours - b.hours
   }[s];
   return arr.slice().sort(by);
 }
@@ -192,7 +202,8 @@ function viewExplore() {
     <label class="search">${I.search}<input id="q" type="search" placeholder="Search a country or city" value="${esc(f.q)}" autocomplete="off"></label>
 
     <div class="label">Visas for</div>
-    <div class="chips">${chip(f.vwho === 'l', 'vwho', 'l', `${N('l')} · Syrian`)}${chip(f.vwho === 'c', 'vwho', 'c', `${N('c')} · South African`)}</div>
+    <div class="chips">${chip(f.vwho === 'both', 'vwho', 'both', '👫 Together')}${chip(f.vwho === 'l', 'vwho', 'l', `${N('l')} · Syrian`)}${chip(f.vwho === 'c', 'vwho', 'c', `${N('c')} · South African`)}</div>
+    ${f.vwho === 'both' ? `<p class="small" style="margin:6px 0 0">Going together, each trip counts as the harder of your two visas.</p>` : ''}
     <div class="stats">${VGROUPS.map(([k, t]) => `<button class="stat ${f.vtype === k ? 'on' : ''}" style="--c:var(--${k})" data-act="vtype" data-v="${k}"><b>${counts[k]}</b><span>${t}</span></button>`).join('')}</div>
 
     <div class="label">Easy for</div>
@@ -723,8 +734,22 @@ function visaCard(c, who) {
   return `<div class="visacard v-${v.eff}"><div class="who">${N(who)} · ${pass}</div><h3>${VLABEL[v.eff]}</h3><p>${VHOW[v.eff]}</p>${extra}</div>`;
 }
 function verdict(c) {
-  const e = easyFor(c);
-  return e === 'both' ? `✅ Easy for both of you` : e === 'l' ? `${N('l')} is fine. ${N('c')} needs an embassy visa.` : e === 'c' ? `${N('c')} is fine. ${N('l')} needs an embassy visa.` : `Both of you need an embassy visa.`;
+  const t = together(c), who = t.hold === 'both' ? 'both of you' : t.hold ? N(t.hold) : '';
+  return t.code === 'free' ? '✅ No visa for either of you' : `Together: ${VLABEL[t.code].replace(': embassy', '').toLowerCase()}${who ? `, because of ${who}` : ''}`;
+}
+function togetherCard(c) {
+  const t = together(c);
+  const step = who => { const v = t[who]; return `<div class="tstep"><span class="pill v-${v}">${VSHORT[v]}</span><div><b>${N(who)}</b><div class="small">${LEAD[v]}${visa(c, who).via === 'eid' ? ' · with the Emirates ID' : visa(c, who).via === 'key' ? ' · with her US/UK/Schengen visa' : ''}</div></div></div>`; };
+  const head = t.code === 'free' ? 'Just book it. Neither of you needs a visa.'
+    : t.code === 'voa' ? 'Book it. Visas are sorted at the airport on landing.'
+    : t.code === 'evisa' || t.code === 'eta' ? `Book, then apply online. ${t.hold === 'both' ? 'You both need' : N(t.hold) + ' needs'} an e-Visa before flying.`
+    : `Apply first, book after. ${t.hold === 'both' ? 'You both need' : N(t.hold) + ' needs'} an embassy visa, which takes weeks.`;
+  return `<div class="together v-${t.code}">
+    <div class="who">👫 Going together</div>
+    <h3>${t.code === 'free' ? 'No visa for us' : VLABEL[t.code]}</h3>
+    <p>${head}</p>
+    ${step('c')}${step('l')}
+  </div>`;
 }
 function openCountry(i, push = true) {
   const c = byIdx(i); if (!c) return;
@@ -744,7 +769,8 @@ function openCountry(i, push = true) {
       </div>
 
       <div class="label">Can we go?</div>
-      <div class="note"><b>${verdict(c)}</b></div>
+      ${togetherCard(c)}
+      <div class="label">Each passport</div>
       ${visaCard(c, 'c')}${visaCard(c, 'l')}
 
       <div class="label">Best time to go</div>
