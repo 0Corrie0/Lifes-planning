@@ -423,7 +423,7 @@ function viewMems() {
   shown.forEach(m => (groups[m.country] = groups[m.country] || []).push(m));
   const order = Object.keys(groups).sort((x, y) => Math.max(...groups[y].map(m => m.t)) - Math.max(...groups[x].map(m => m.t)));
   return header('', `Our <em>memories</em>`, all.length ? `${all.length} places in ${countries.length} ${countries.length === 1 ? 'country' : 'countries'} · ${fires.length} on fire` : 'Where we slept, ate and wandered. Add places while you are there.') + `<main class="wrap">
-    <button class="btn primary block" data-act="newmem">＋ Add a place</button>
+    <div class="btns"><button class="btn primary" data-act="newmem">＋ Add a place</button><button class="btn ink" data-act="nbnear">${I.pin} What's near us</button></div>
     ${all.length ? `
     <div class="chips" style="margin-top:12px">${chip(f.k === 'all', 'mk', 'all', 'All')}${chip(f.k === 'fire', 'mk', 'fire', '🔥🔥🔥 Only')}${MKINDS.filter(([id]) => all.some(m => m.k === id)).map(([id, ic, t]) => chip(f.k === id, 'mk', id, ic + ' ' + t)).join('')}</div>
     ${order.length ? order.map(name => { const c = C.find(x => x.name === name);
@@ -433,11 +433,11 @@ function viewMems() {
     : `<div class="card empty"><div style="font-size:40px">🔥</div><p>Rate every place out of three flames.<br>🔥 Good · 🔥🔥 Loved it · 🔥🔥🔥 On fire, go back.</p></div>`}
   </main>`;
 }
-let memDraft = null, memFrom = null;
-function openMemForm(id, country, push = true) {
+let memDraft = null;
+function openMemForm(id, country, push = true, prefill = null) {
   const m = id ? SH().mems[id] : null;
-  memDraft = m ? {...m, id} : {id:null, country:country || S.lastMemCountry || '', k:'eat', name:'', r:0, note:'', d:ymd(today()), lat:null, lng:null};
-  memFrom = $('#sheet').dataset.view === 'country' ? $('#mapbox').dataset.c : null;
+  if (push) rememberSheet();
+  memDraft = m ? {...m, id} : Object.assign({id:null, country:country || S.lastMemCountry || '', k:'eat', name:'', r:0, note:'', d:ymd(today()), lat:null, lng:null}, prefill || {});
   const sh = $('#sheet'); sh.dataset.view = 'memform';
   paintMemForm();
   sh.scrollTop = 0; sh.classList.add('open');
@@ -475,13 +475,242 @@ function readMemForm() {
   if (!memDraft || !$('#m-name')) return;
   memDraft.name = $('#m-name').value; memDraft.country = $('#m-country').value; memDraft.d = $('#m-date').value; memDraft.note = $('#m-note').value;
 }
-function backFromMem() {
-  memDraft = null;
-  if (memFrom != null) { openCountry(memFrom, false); memFrom = null; } else closeSheet();
+/* Sheets open on top of each other (country → what's nearby → add a memory); the
+   back button walks back down the stack instead of closing everything. */
+const sheetStack = [];
+function rememberSheet() {
+  const sh = $('#sheet'); if (!sh.classList.contains('open')) return;
+  const v = sh.dataset.view, y = sh.scrollTop, c = sh.dataset.c;
+  const back = v === 'country' ? () => openCountry(c, false) : v === 'nearby' ? () => openNearby(null, false) : v === 'settings' ? () => openSettings(false) : null;
+  if (back) sheetStack.push(() => { back(); sh.scrollTop = y; });
+}
+
+
+/* ───────── WHAT'S NEARBY ─────────
+   Every named bar, restaurant, café, hotel, sight, beach and park inside the
+   circle, from OpenStreetMap through the free Overpass API. Map tiles by CARTO.
+   Ratings and reviews are not in OpenStreetMap, so each place links to Google Maps. */
+const NBCATS = [
+  {id:'eat',    ic:'🍽', t:'Eat',    col:'#E4572E', memk:'eat',    f:['nwr["amenity"~"^(restaurant|fast_food|food_court)$"]']},
+  {id:'drink',  ic:'🍸', t:'Drink',  col:'#8E44AD', memk:'drink',  f:['nwr["amenity"~"^(bar|pub|nightclub|biergarten)$"]']},
+  {id:'coffee', ic:'☕', t:'Coffee', col:'#9A5B2E', memk:'coffee', f:['nwr["amenity"~"^(cafe|ice_cream)$"]']},
+  {id:'stay',   ic:'🛏', t:'Stay',   col:'#1D7A8A', memk:'stay',   f:['nwr["tourism"~"^(hotel|hostel|guest_house|motel|apartment|resort)$"]']},
+  {id:'see',    ic:'🏛', t:'See',    col:'#C98A12', memk:'see',    f:['nwr["tourism"~"^(attraction|museum|viewpoint|gallery|zoo|aquarium|theme_park)$"]', 'nwr["historic"~"^(castle|monument|ruins|archaeological_site|fort|palace|city_gate)$"]']},
+  {id:'nature', ic:'🏖', t:'Beach & parks', col:'#2F8F5B', memk:'beach', f:['nwr["natural"="beach"]', 'nwr["leisure"~"^(park|garden|beach_resort|nature_reserve)$"]']},
+  {id:'shop',   ic:'🛍', t:'Shop',   col:'#D6457A', memk:'shop',   f:['nwr["shop"~"^(mall|department_store)$"]', 'nwr["amenity"="marketplace"]']}
+];
+const NBC = Object.fromEntries(NBCATS.map(c => [c.id, c]));
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+let NB = null, NBmap = null, NBlayer = null, NBcircle = null, NBcentre = null;
+const NBcache = new Map();
+
+async function overpass(q) {
+  let last;
+  for (const url of OVERPASS) {
+    const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 35000);
+    try {
+      const r = await fetch(url, {method:'POST', body:'data=' + encodeURIComponent(q), headers:{'Content-Type':'application/x-www-form-urlencoded'}, signal:ctl.signal});
+      clearTimeout(tm);
+      if (r.ok) return await r.json();
+      last = new Error('HTTP ' + r.status);
+    } catch (e) { clearTimeout(tm); last = e; }
+  }
+  throw last || new Error('No map server answered');
+}
+const around = () => `(around:${NB.r * 1000},${NB.lat.toFixed(5)},${NB.lng.toFixed(5)})`;
+const nbKey = cat => `${NB.lat.toFixed(4)},${NB.lng.toFixed(4)},${NB.r},${cat}`;
+function distM(a, b, c, d) {
+  const R = 6371000, r = Math.PI / 180, x = Math.sin((c - a) * r / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin((d - b) * r / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+const fmtDist = m => m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`;
+const pretty = s => (s || '').split(';')[0].replace(/_/g, ' ').replace(/^\w/, ch => ch.toUpperCase());
+function subOf(t, cat) {
+  if (cat === 'eat' || cat === 'coffee') return t.cuisine ? pretty(t.cuisine) + (t.cuisine.includes(';') ? ' & more' : '') : pretty(t.amenity);
+  if (cat === 'drink') return pretty(t.amenity) + (t.cuisine ? ' · ' + pretty(t.cuisine) : '');
+  if (cat === 'stay') return pretty(t.tourism) + (t.stars ? ' · ' + '★'.repeat(Math.min(5, parseInt(t.stars) || 0)) : '');
+  if (cat === 'see') return pretty(t.tourism || t.historic);
+  if (cat === 'nature') return t.natural === 'beach' ? 'Beach' : pretty(t.leisure);
+  return pretty(t.shop || t.amenity);
+}
+/* OpenStreetMap has no ratings, so "best known" leans on what mappers bothered to record:
+   a Wikipedia page, hotel stars, a website, opening hours, a cuisine. */
+function knownScore(t) {
+  let s = Object.keys(t).length * 0.15;
+  if (t.wikipedia || t.wikidata) s += 6;
+  if (t.stars) s += parseInt(t.stars) || 0;
+  if (t.website || t['contact:website']) s += 2;
+  if (t.opening_hours) s += 1; if (t.cuisine) s += 0.5;
+  if (t.brand || t['brand:wikidata']) s -= 3;
+  return s;
+}
+
+function openNearby(opts, push = true) {
+  if (opts) {
+    if (push) rememberSheet();
+    NB = {lat:opts.lat, lng:opts.lng, label:opts.label || '', country:opts.country || '', home:opts.home ?? null, r:opts.r || 5,
+      cat:(NB && NB.cat) || 'eat', sort:(NB && NB.sort) || 'known', counts:null, sel:null, shown:60, err:''};
+  }
+  const sh = $('#sheet'); sh.dataset.view = 'nearby';
+  if (NBmap) { NBmap.remove(); NBmap = null; }
+  sh.innerHTML = `<div class="bar"><button class="iconbtn" data-act="close" aria-label="Back">${I.back}</button><div class="sp"></div>
+    <div class="seg" style="min-width:190px">${[3, 5, 10].map(r => `<button class="${NB.r === r ? 'on' : ''}" data-act="nbr" data-v="${r}">${r} km</button>`).join('')}</div></div>
+    <div class="wrap">
+      <h2 style="font-size:24px;font-weight:800">Within ${NB.r} km <span id="nblabel" class="small" style="font-family:var(--body);font-weight:500;display:block;font-size:14px"></span></h2>
+      <div id="nbmap"></div>
+      <div class="nbtools">
+        <button class="chip" data-act="nbme">📍 Around me</button>
+        ${NB.home != null ? `<button class="chip" data-act="nbhome">🏙 City centre</button>` : ''}
+        <span class="small">or tap the map to move the circle</span>
+      </div>
+      <div class="chips" id="nbchips"></div>
+      <div class="seg" id="nbsort" style="margin-top:10px"><button class="${NB.sort === 'known' ? 'on' : ''}" data-act="nbsort" data-v="known">Best known</button><button class="${NB.sort === 'near' ? 'on' : ''}" data-act="nbsort" data-v="near">Nearest</button></div>
+      <div id="pcard"></div>
+      <div id="nblist"></div>
+      <p class="small">Places from OpenStreetMap, mapped by locals and travellers. Map © OpenStreetMap contributors, © CARTO. There are no star ratings here: tap a place, then Google Maps for reviews.</p>
+    </div>`;
+  sh.classList.add('open');
+  if (opts && push) { sh.scrollTop = 0; history.pushState({n:1}, '', '#nearby'); }
+  if (opts && opts.here && NB.lat == null) { $('#nblabel').textContent = 'Finding you…'; nbLocate(); return; }
+  nbMapInit();
+  paintNbChips(); paintNbList();
+  if (!NB.counts) nbLoadCounts();
+  nbLoadCat();
+}
+function nbMapInit() {
+  if (typeof L === 'undefined') { $('#nbmap').innerHTML = '<div class="empty">The map needs a connection.</div>'; return; }
+  const dark = document.documentElement.dataset.theme === 'dark';
+  NBmap = L.map('nbmap', {zoomControl:false, attributionControl:true, preferCanvas:true}).setView([NB.lat, NB.lng], 13);
+  L.tileLayer(`https://{s}.basemaps.cartocdn.com/${dark ? 'dark_all' : 'rastertiles/voyager'}/{z}/{x}/{y}{r}.png`,
+    {subdomains:'abcd', maxZoom:20, attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · © <a href="https://carto.com/attributions">CARTO</a>'}).addTo(NBmap);
+  NBlayer = L.layerGroup().addTo(NBmap);
+  NBmap.on('click', e => { NB.label = 'a pin we dropped'; nbMove(e.latlng.lat, e.latlng.lng); });
+  nbDrawCircle();
+  setTimeout(() => NBmap && NBmap.invalidateSize(), 320);
+}
+function nbDrawCircle() {
+  $('#nblabel').textContent = `of ${NB.label || 'here'}`;
+  if (!NBmap) return;
+  if (NBcircle) NBcircle.remove(); if (NBcentre) NBcentre.remove();
+  NBcircle = L.circle([NB.lat, NB.lng], {radius:NB.r * 1000, color:'#E4572E', weight:2, fillColor:'#E4572E', fillOpacity:0.05, interactive:false}).addTo(NBmap);
+  NBcentre = L.marker([NB.lat, NB.lng], {icon:L.divIcon({className:'', html:'<div class="nbc"></div>', iconSize:[18, 18], iconAnchor:[9, 9]}), interactive:false}).addTo(NBmap);
+  NBmap.fitBounds(L.latLng(NB.lat, NB.lng).toBounds(NB.r * 2000), {padding:[10, 10]});
+}
+function nbMove(lat, lng, r) {
+  if (lat != null) { NB.lat = lat; NB.lng = lng; }
+  if (r) { NB.r = r; document.querySelectorAll('[data-act=nbr]').forEach(b => b.classList.toggle('on', +b.dataset.v === r)); const h = $('#sheet h2'); if (h) h.firstChild.textContent = `Within ${r} km `; }
+  NB.counts = null; NB.sel = null; NB.shown = 60;
+  nbDrawCircle(); paintNbChips(); nbLoadCounts(); nbLoadCat();
+}
+function nbLocate() {
+  if (!navigator.geolocation) { toast('No location on this device'); return; }
+  toast('Finding you…');
+  navigator.geolocation.getCurrentPosition(p => {
+    NB.label = 'you'; const c = nearestCountry(p.coords.latitude, p.coords.longitude); if (!NB.country) NB.country = c.name;
+    if (!NBmap) { NB.lat = p.coords.latitude; NB.lng = p.coords.longitude; openNearby(null, false); }
+    else nbMove(p.coords.latitude, p.coords.longitude);
+  }, () => { toast('Location not allowed'); if (NB.lat == null) history.back(); }, {enableHighAccuracy:true, timeout:15000});
+}
+async function nbLoadCounts() {
+  const key = nbKey('counts');
+  if (NBcache.has(key)) { NB.counts = NBcache.get(key); paintNbChips(); return; }
+  const A = around();
+  const q = '[out:json][timeout:25];' + NBCATS.map(c => `(${c.f.map(f => f + '["name"]' + A + ';').join('')})->.${c.id};.${c.id} out count;`).join('');
+  try {
+    const j = await overpass(q);
+    const counts = {}; (j.elements || []).forEach((el, i) => { if (NBCATS[i]) counts[NBCATS[i].id] = +(el.tags && el.tags.total) || 0; });
+    NBcache.set(key, counts);
+    if (nbKey('counts') === key) { NB.counts = counts; paintNbChips(); }
+  } catch (e) {}
+}
+async function nbLoadCat() {
+  const cat = NB.cat, key = nbKey(cat);
+  if (NBcache.has(key)) { paintNbList(); paintNbPins(); return; }
+  NB.loading = true; NB.err = ''; paintNbList(); paintNbPins();
+  const c = NBC[cat];
+  try {
+    const j = await overpass(`[out:json][timeout:40];(${c.f.map(f => f + '["name"]' + around() + ';').join('')});out center tags;`);
+    const seen = new Set();
+    const items = (j.elements || []).map(el => {
+      const lat = el.lat ?? (el.center && el.center.lat), lng = el.lon ?? (el.center && el.center.lon), t = el.tags || {};
+      if (lat == null || !t.name) return null;
+      const nm = t['name:en'] || t['int_name'] || t.name;
+      const dk = nm.toLowerCase() + Math.round(lat * 2000) + Math.round(lng * 2000); if (seen.has(dk)) return null; seen.add(dk);
+      return {id:el.type[0] + el.id, name:nm, local:nm !== t.name ? t.name : '', lat, lng, t, cat, memk:cat === 'nature' && t.natural !== 'beach' ? 'see' : c.memk,
+        sub:subOf(t, cat), d:distM(NB.lat, NB.lng, lat, lng), k:knownScore(t)};
+    }).filter(Boolean);
+    NBcache.set(key, items);
+  } catch (e) { NB.err = 'The map server is busy. Try again in a minute.'; }
+  NB.loading = false;
+  if (NB.cat === cat && nbKey(cat) === key) { paintNbList(); paintNbPins(); }
+}
+const nbItems = () => {
+  const arr = (NBcache.get(nbKey(NB.cat)) || []).slice();
+  return arr.sort(NB.sort === 'near' ? (a, b) => a.d - b.d : (a, b) => b.k - a.k || a.d - b.d);
+};
+const nbItem = id => nbItems().find(p => p.id === id);
+function paintNbChips() {
+  const el = $('#nbchips'); if (!el) return;
+  el.innerHTML = NBCATS.map(c => chip(NB.cat === c.id, 'nbcat', c.id, `${c.ic} ${c.t}${NB.counts ? `<span class="n">${NB.counts[c.id] ?? ''}</span>` : ''}`, 'cdot" style="--c:' + c.col)).join('');
+}
+function paintNbPins() {
+  if (!NBmap || !NBlayer) return;
+  NBlayer.clearLayers();
+  const col = NBC[NB.cat].col;
+  nbItems().forEach(p => {
+    const sel = NB.sel === p.id;
+    L.circleMarker([p.lat, p.lng], {radius:sel ? 10 : 6, color:'#fff', weight:sel ? 3 : 1.5, fillColor:col, fillOpacity:sel ? 1 : 0.85, bubblingMouseEvents:false})
+      .on('click', () => nbSelect(p.id, false)).bindTooltip(esc(p.name), {direction:'top', offset:[0, -6]}).addTo(NBlayer);
+  });
+}
+function nbSelect(id, fromList) {
+  NB.sel = id; const p = nbItem(id); if (!p) return;
+  paintNbPins(); paintPcard();
+  if (NBmap) NBmap.panTo([p.lat, p.lng]);
+  const sh = $('#sheet'), card = $('#pcard');
+  if (fromList) sh.scrollTo({top:0, behavior:'smooth'});
+  else if (card) sh.scrollTo({top:card.offsetTop - 70, behavior:'smooth'});
+}
+function paintPcard() {
+  const el = $('#pcard'); if (!el) return;
+  const p = NB.sel && nbItem(NB.sel); if (!p) { el.innerHTML = ''; return; }
+  const t = p.t, addr = [t['addr:street'] && (t['addr:street'] + (t['addr:housenumber'] ? ' ' + t['addr:housenumber'] : '')), t['addr:city']].filter(Boolean).join(', ');
+  const web = t.website || t['contact:website'], phone = t.phone || t['contact:phone'];
+  const inMem = mems().find(m => m.name.toLowerCase() === p.name.toLowerCase());
+  const cityName = NB.home != null ? byIdx(NB.home).city : (NB.country || '');
+  const gq = encodeURIComponent([p.name, addr || cityName].filter(Boolean).join(', '));
+  el.innerHTML = `<div class="card pcard" style="border-top:4px solid ${NBC[p.cat].col}">
+    <div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:1"><h3 style="font-size:19px">${esc(p.name)}</h3>
+      <div class="small">${esc(p.sub)} · ${fmtDist(p.d)} from ${esc(NB.label === 'you' ? 'you' : 'the centre')}${p.local ? ' · ' + esc(p.local) : ''}</div></div>
+      <button class="iconbtn" data-act="nbsel" data-v="" aria-label="Close" style="width:32px;height:32px;box-shadow:none;background:var(--soft)">✕</button></div>
+    ${inMem ? `<div class="small" style="margin-top:6px">In our memories ${flamesText(inMem.r)}</div>` : ''}
+    ${t.opening_hours ? `<div class="small" style="margin-top:8px">🕑 ${esc(t.opening_hours)}</div>` : ''}
+    ${addr ? `<div class="small">📍 ${esc(addr)}</div>` : ''}
+    ${t.wikipedia ? `<div class="small">📖 On Wikipedia</div>` : ''}
+    <div class="btns" style="margin-top:12px">
+      <a class="btn ink" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${gq}">⭐ Reviews on Google</a>
+      <a class="btn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}">🧭 Directions</a>
+      ${web ? `<a class="btn" target="_blank" rel="noopener" href="${esc(/^https?:/.test(web) ? web : 'https://' + web)}">🌐 Website</a>` : ''}
+      ${phone ? `<a class="btn" href="tel:${esc(phone.split(';')[0].replace(/\s/g, ''))}">📞 Call</a>` : ''}
+      <button class="btn primary" data-act="nbmem" data-v="${p.id}" style="grid-column:1/-1">🔥 Add to our memories</button>
+    </div></div>`;
+}
+function paintNbList() {
+  const el = $('#nblist'); if (!el || !NB) return;
+  paintPcard();
+  if (NB.loading) { el.innerHTML = `<div class="card empty">Looking inside the circle…</div>`; return; }
+  if (NB.err) { el.innerHTML = `<div class="card empty">${esc(NB.err)}<br><br><button class="chip" data-act="nbcat" data-v="${NB.cat}">Try again</button></div>`; return; }
+  const items = nbItems(), c = NBC[NB.cat];
+  if (!items.length) { el.innerHTML = `<div class="card empty">No ${c.t.toLowerCase()} places mapped inside ${NB.r} km. Try a bigger circle.</div>`; return; }
+  const memNames = new Set(mems().map(m => m.name.toLowerCase()));
+  el.innerHTML = `<div class="label">${items.length} ${c.t.toLowerCase()} · ${NB.sort === 'near' ? 'nearest first' : 'best known first'}</div>` + list(items.slice(0, NB.shown).map(p =>
+    `<button class="row" data-act="nbsel" data-v="${p.id}"><span class="pdot" style="background:${c.col}"></span>
+      <div class="rmain"><div class="rname">${esc(p.name)}${memNames.has(p.name.toLowerCase()) ? ' <span style="font-size:13px">🔥</span>' : ''}</div><div class="rmeta">${esc(p.sub)}${p.t.opening_hours ? ' · has hours' : ''}</div></div>
+      <div class="small" style="flex:none">${fmtDist(p.d)}</div></button>`)) +
+    (items.length > NB.shown ? `<button class="btn block" data-act="nbmore">Show more (${items.length - NB.shown} left)</button>` : '');
 }
 
 /* ───────── COUNTRY ───────── */
-let mapRadius = 5;
 function visaCard(c, who) {
   const v = visa(c, who), pass = who === 'c' ? 'South African passport' : 'Syrian passport';
   const r = who === 'l' ? RESIDENCY[c.name] : null;
@@ -499,7 +728,8 @@ function verdict(c) {
 }
 function openCountry(i, push = true) {
   const c = byIdx(i); if (!c) return;
-  const sh = $('#sheet'); sh.dataset.view = 'country';
+  if (push) rememberSheet();
+  const sh = $('#sheet'); sh.dataset.view = 'country'; sh.dataset.c = c.i;
   const months = MONS.map((m, k) => `<i class="${season(c, k + 1) === 'good' ? 'good' : season(c, k + 1) === 'ok' ? 'ok' : ''} ${k + 1 === CUR_M ? 'now' : ''}">${m[0]}</i>`).join('');
   const flights = `https://www.google.com/travel/flights?q=${encodeURIComponent(`Flights from DXB to ${c.city}${c.direct ? ' nonstop' : ''}`)}`;
   sh.innerHTML = `<div class="bar"><button class="iconbtn" data-act="close" aria-label="Back">${I.back}</button><div class="sp"></div>
@@ -530,12 +760,13 @@ function openCountry(i, push = true) {
         <a class="btn ink block" href="${flights}" target="_blank" rel="noopener">${I.plane} Search ${c.direct ? 'direct ' : ''}flights</a>
       </div>
 
-      <div class="label">On the map</div>
+      <div class="label">What's around ${esc(c.city)}</div>
+      <div class="card" style="margin-top:0">
+        <b>Bars, restaurants, hotels and sights inside a circle</b>
+        <div class="small" style="margin:2px 0 12px">Pick a radius around the centre of ${esc(c.city)}. Once you are there, switch to "Around me".</div>
+        <div class="seg">${[3, 5, 10].map(r => `<button data-act="nbopen" data-v="${r}" data-c="${c.i}">${r} km</button>`).join('')}</div>
+      </div>
       <a class="btn block" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.name)}" target="_blank" rel="noopener">${I.pin} Show ${esc(c.name)} in Google Maps</a>
-      <p class="small" style="margin:12px 0 6px">Radius around the centre of ${esc(c.city)}</p>
-      <div class="seg" id="radseg">${[3, 5, 10].map(r => `<button class="${r === mapRadius ? 'on' : ''}" data-act="radius" data-v="${r}">${r} km</button>`).join('')}</div>
-      <div class="mapbox" id="mapbox"></div>
-      <div class="btns" id="mapbtns"></div>
 
       <div class="label">Our memories here</div>
       ${memsIn(c.name).length ? list(memsIn(c.name).map(m => memRow(m, false))) : `<p class="small">Nothing yet. When you are there, add the hotels, restaurants and places worth remembering.</p>`}
@@ -555,30 +786,8 @@ function openCountry(i, push = true) {
   if (push) sh.scrollTop = 0;
   sh.classList.add('open');
   if (push) history.pushState({c:c.i}, '', '#' + encodeURIComponent(c.name));
-  requestAnimationFrame(() => drawMap(c));
 }
-function drawMap(c) {
-  const box = $('#mapbox'); if (!box) return;
-  const w = box.clientWidth || 360, h = box.clientHeight || 340, r = mapRadius * 1000;
-  const cos = Math.cos(c.lat * Math.PI / 180);
-  let z = 16, px;
-  for (; z > 3; z--) { px = r / (156543.03392 * cos / Math.pow(2, z)); if (px * 2 <= Math.min(w, h) * 0.82) break; }
-  const src = `https://maps.google.com/maps?q=${c.lat},${c.lng}&z=${z}&output=embed`;
-  const fr = box.querySelector('iframe');
-  if (fr) fr.src = src; else box.innerHTML = `<iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="${src}" title="Map of ${esc(c.city)}"></iframe><div class="ring"></div><div class="ringlabel"></div>`;
-  const ring = box.querySelector('.ring');
-  ring.style.width = ring.style.height = (px * 2) + 'px';
-  box.querySelector('.ringlabel').textContent = `${mapRadius} km around ${c.city}`;
-  const at = q => `https://www.google.com/maps/search/${encodeURIComponent(q)}/@${c.lat},${c.lng},${z}z`;
-  $('#mapbtns').innerHTML = `
-    <a class="btn ink" style="grid-column:1/-1" target="_blank" rel="noopener" href="https://www.google.com/maps/@?api=1&map_action=map&center=${c.lat},${c.lng}&zoom=${z}">${I.pin} Open this ${mapRadius} km area</a>
-    <a class="btn" target="_blank" rel="noopener" href="${at('hotels')}">🛏 Hotels</a>
-    <a class="btn" target="_blank" rel="noopener" href="${at('restaurants')}">🍽 Restaurants</a>
-    <a class="btn" target="_blank" rel="noopener" href="${at('things to do')}">📍 Things to do</a>
-    <a class="btn" target="_blank" rel="noopener" href="${at('cafes')}">☕ Cafés</a>`;
-  box.dataset.c = c.i;
-}
-function closeSheet() { const sh = $('#sheet'); sh.classList.remove('open'); sh.dataset.view = ''; $('#mapbox') && ($('#mapbox').dataset.c = ''); render(); }
+function closeSheet() { const sh = $('#sheet'); sh.classList.remove('open'); sh.dataset.view = ''; sh.dataset.c = ''; sheetStack.length = 0; if (NBmap) { NBmap.remove(); NBmap = null; } render(); }
 
 
 /* ───────── both phones ─────────
@@ -692,14 +901,16 @@ function lifesPlanningSync() {
   try { const lp = JSON.parse(localStorage.getItem('lifesplanning.v1') || 'null'); const s = lp && lp.settings && lp.settings.sync; return s && s.url && s.room ? s : null; } catch (e) { return null; }
 }
 function refreshSheet() {
-  const box = $('#mapbox'), sh = $('#sheet');
+  const sh = $('#sheet');
   if (!sh.classList.contains('open') || (document.activeElement && document.activeElement.id === 'cnote')) return;
-  if (box && box.dataset.c) { const y = sh.scrollTop; openCountry(box.dataset.c, false); sh.scrollTop = y; }
+  if (sh.dataset.view === 'country') { const y = sh.scrollTop; openCountry(sh.dataset.c, false); sh.scrollTop = y; }
+  else if (sh.dataset.view === 'nearby') paintNbList();
   else if (sh.dataset.view === 'settings') { const y = sh.scrollTop; openSettings(false); sh.scrollTop = y; }
 }
 
 /* ───────── SETTINGS ───────── */
 function openSettings(push = true) {
+  if (push) rememberSheet();
   const sh = $('#sheet');
   const sw = (act, on, t, s) => `<div class="toggle" data-act="${act}"><div class="switch ${on ? 'on' : ''}"></div><div><b>${t}</b><div class="small">${s}</div></div></div>`;
   const lp = lifesPlanningSync();
@@ -807,7 +1018,20 @@ document.addEventListener('click', e => {
       share('Our travel list', 'Our travel list:\n' + favs.map(c => `${flagOf(c.iso)} ${c.name}: best ${monthsText(c.best)}, ~${c.hours}h from Dubai`).join('\n')); return;
     }
     case 'sharec': { const c = byIdx(v); share(c.name, `${flagOf(c.iso)} ${c.name}: ~${c.hours}h from Dubai${c.direct ? ' direct' : ''}, best ${monthsText(c.best)}. ${verdict(c).replace('✅ ', '')}`, `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.name)}`); return; }
-    case 'radius': { mapRadius = +v; document.querySelectorAll('#radseg button').forEach(b => b.classList.toggle('on', +b.dataset.v === mapRadius)); const c = byIdx($('#mapbox').dataset.c); drawMap(c); return; }
+    case 'nbopen': { const c = byIdx(el.dataset.c); openNearby({lat:c.lat, lng:c.lng, label:`the centre of ${c.city}`, country:c.name, home:c.i, r:+v}); return; }
+    case 'nbnear': openNearby({here:true, r:5}); return;
+    case 'nbr': nbMove(null, null, +v); return;
+    case 'nbcat': NB.cat = v; NB.sel = null; NB.shown = 60; paintNbChips(); nbLoadCat(); return;
+    case 'nbsort': NB.sort = v; NB.shown = 60; document.querySelectorAll('#nbsort button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); paintNbList(); return;
+    case 'nbme': nbLocate(); return;
+    case 'nbhome': { const c = byIdx(NB.home); if (c) { NB.label = `the centre of ${c.city}`; nbMove(c.lat, c.lng); } return; }
+    case 'nbsel': if (!v) { NB.sel = null; paintNbPins(); paintPcard(); return; } nbSelect(v, true); return;
+    case 'nbmore': NB.shown += 60; paintNbList(); return;
+    case 'nbmem': {
+      const p = nbItem(v); if (!p) return;
+      openMemForm(null, NB.country || nearestCountry(p.lat, p.lng).name, true, {name:p.name, k:p.memk, lat:p.lat, lng:p.lng});
+      return;
+    }
     case 'close': history.back(); return;
     case 'settings': openSettings(); return;
     case 'eid': cfg().eid = !cfg().eid; touchCfg(); save(); el.querySelector('.switch').classList.toggle('on', cfg().eid); render(); return;
@@ -870,8 +1094,7 @@ document.addEventListener('change', e => {
   if (e.target.id === 'sort') { S.f.sort = e.target.value; save(); render(); }
   if (e.target.id === 'allow') render();
 });
-addEventListener('popstate', () => { const sh = $('#sheet'); if (!sh.classList.contains('open')) return; if (sh.dataset.view === 'memform') { backFromMem(); render(); } else closeSheet(); });
-addEventListener('resize', () => { const box = $('#mapbox'); if (box && box.dataset.c) drawMap(byIdx(box.dataset.c)); });
+addEventListener('popstate', () => { const sh = $('#sheet'); if (!sh.classList.contains('open')) return; if (sheetStack.length) { if (NBmap && sh.dataset.view === 'nearby') { NBmap.remove(); NBmap = null; } sheetStack.pop()(); render(); } else closeSheet(); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 
 /* a setup link from the other phone, or the Life's Planning connection on this site */
