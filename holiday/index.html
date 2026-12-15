@@ -224,6 +224,11 @@ select.txt{height:46px;font-size:15px}
 .glabel{background:rgba(10,16,30,.85);color:#fff;padding:4px 10px;border-radius:999px;font:600 13px Inter,sans-serif}
 .gmsg{position:absolute;inset:0;display:grid;place-items:center;color:#cfe3ff;font-size:14px;text-align:center;padding:20px}
 .gpin{position:relative;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.95);display:grid;place-items:center;font-size:17px;box-shadow:0 0 0 2px #FFC93C,0 0 14px rgba(255,201,60,.8);cursor:pointer;transform:translate(-50%,-50%);transition:opacity .25s}
+.gdot{width:30px;height:30px;transform:translate(-50%,-50%);display:grid;place-items:center;cursor:pointer;transition:opacity .25s}
+.gdot::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35),0 0 8px rgba(255,255,255,.9)}
+.gdot span{position:absolute;left:50%;top:-14px;transform:translateX(-50%);white-space:nowrap;font:600 11px Inter,sans-serif;color:#fff;text-shadow:0 1px 3px #000;opacity:0;transition:opacity .2s;pointer-events:none}
+.gdot.on::before{background:#FFC93C;box-shadow:0 0 0 4px rgba(255,201,60,.45),0 0 12px #FFC93C}
+.gdot.on span,.gdot:hover span{opacity:1}
 .gpin i{position:absolute;top:-7px;right:-10px;background:#E4572E;color:#fff;font:700 10px/16px Inter,sans-serif;min-width:16px;height:16px;border-radius:8px;text-align:center;padding:0 3px;font-style:normal}
 [data-theme="dark"] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9)}
 .trmap{height:240px;border-radius:18px;overflow:hidden;margin:10px 0;z-index:0}

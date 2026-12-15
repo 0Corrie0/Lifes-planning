@@ -531,7 +531,11 @@ function globeTint(g) {
 function globeData(g) {
   const been = beenList();
   if (globeShapes) globeTint(g);
-  g.htmlElementsData(been).ringsData(been)
+  // places too small for a shape on the globe (Bahrain, Maldives, Malta...) get a tappable dot
+  const shaped = new Set((globeShapes || []).map(f => f.properties.iso)), beenIso = new Set(been.map(b => b.c.iso)), seen = new Set();
+  const dots = globeShapes ? C.filter(c => !shaped.has(c.iso) && !beenIso.has(c.iso) && c.iso !== 'AE' && !seen.has(c.iso) && seen.add(c.iso))
+    .map(c => ({dot:true, c:countryByIso(c.iso).c})) : [];
+  g.htmlElementsData([...dots, ...been]).ringsData(been)
    .arcsData(been.filter(b => b.c.iso !== 'AE').map(b => ({startLat:DXB.lat, startLng:DXB.lng, endLat:b.c.lat, endLng:b.c.lng})));
 }
 async function initBeenMap() {
@@ -550,6 +554,12 @@ async function initBeenMap() {
     .showAtmosphere(true).atmosphereColor('#8fd3ff').atmosphereAltitude(0.18)
     .htmlLat(b => b.c.lat).htmlLng(b => b.c.lng).htmlAltitude(0.015)
     .htmlElement(b => {
+      if (b.dot) {
+        const d = document.createElement('div'); d.className = 'gdot'; d.title = b.c.name;
+        d.innerHTML = `<span>${esc(b.c.name)}</span>`;
+        d.addEventListener('click', e => { e.stopPropagation(); d.classList.add('on'); setTimeout(() => { d.classList.remove('on'); openCountry(b.c.i); }, 180); });
+        return d;
+      }
       const nt = b.trips.filter(t => !t.undated).length, d = document.createElement('div');
       d.className = 'gpin'; d.title = b.name;
       d.innerHTML = `<span>${flagOf(b.c.iso)}</span>${nt > 1 ? `<i>${nt}×</i>` : ''}`;
@@ -571,7 +581,7 @@ async function initBeenMap() {
      globeTap = f.properties.iso; globeTint(g);
      setTimeout(() => { globeTap = ''; globeTint(g); if (m.been) openTrip(m.c.name); else openCountry(m.c.i); }, 180);
    });
-  fetch('./vendor/globe/countries.json').then(r => r.json()).then(j => { globeShapes = j.features; g.polygonsData(globeShapes); globeTint(g); }).catch(() => {});
+  fetch('./vendor/globe/countries.json').then(r => r.json()).then(j => { globeShapes = j.features; g.polygonsData(globeShapes); globeData(g); }).catch(() => {});
   globeData(g);
   const ctl = g.controls(); ctl.autoRotate = true; ctl.autoRotateSpeed = 0.55; ctl.enablePan = false;
   ctl.minDistance = 130; ctl.maxDistance = 650; ctl.enableZoom = true; ctl.enableRotate = true; ctl.rotateSpeed = 0.6; ctl.zoomSpeed = 0.8;
