@@ -514,8 +514,23 @@ function stars() {
   for (let i = 0; i < 260; i++) { const r = Math.random() * 1.2 + .2; x.fillStyle = `rgba(255,255,255,${Math.random() * .7 + .2})`; x.beginPath(); x.arc(Math.random() * 600, Math.random() * 600, r, 0, 7); x.fill(); }
   return starsURL = c.toDataURL();
 }
+/* Countries on the globe are tappable: one we've been to opens our trips there,
+   any other opens its page in Explore. Ours are tinted gold. */
+let globeShapes = null, globeTap = '';
+function countryByIso(iso) {
+  const cands = C.filter(c => c.iso === iso); if (!cands.length) return null;
+  const been = beenList().filter(b => b.c.iso === iso);
+  return been.length ? {c:been[0].c, been:true} : {c:cands.find(c => !c.name.includes('—')) || cands[0], been:false};
+}
+function globeTint(g) {
+  const isos = new Set(beenList().map(b => b.c.iso));
+  g.polygonCapColor(f => f.properties.iso === globeTap ? 'rgba(255,255,255,0.55)' : isos.has(f.properties.iso) ? 'rgba(255,196,60,0.42)' : 'rgba(255,255,255,0.0)')
+   .polygonStrokeColor(f => isos.has(f.properties.iso) ? 'rgba(255,214,102,0.95)' : 'rgba(255,255,255,0.18)')
+   .polygonAltitude(f => isos.has(f.properties.iso) ? 0.009 : 0.004);
+}
 function globeData(g) {
   const been = beenList();
+  if (globeShapes) globeTint(g);
   g.htmlElementsData(been).ringsData(been)
    .arcsData(been.filter(b => b.c.iso !== 'AE').map(b => ({startLat:DXB.lat, startLng:DXB.lng, endLat:b.c.lat, endLng:b.c.lng})));
 }
@@ -548,9 +563,18 @@ async function initBeenMap() {
     .arcColor(() => ['rgba(255,214,102,0.95)', 'rgba(255,120,60,0.95)']).arcStroke(0.45)
     .arcDashLength(0.35).arcDashGap(0.15).arcDashInitialGap(() => Math.random()).arcDashAnimateTime(3000).arcAltitudeAutoScale(0.35)
     .pointsData([DXB]).pointLat('lat').pointLng('lng').pointColor(() => '#FF6B3D').pointAltitude(0.015).pointRadius(0.45);
+  g.polygonSideColor(() => 'rgba(0,0,0,0)').polygonsTransitionDuration(0)
+   .polygonLabel(f => { const m = countryByIso(f.properties.iso); return m ? `<div class="glabel">${flagOf(m.c.iso)} ${esc(m.c.name)}${m.been ? ' · been' : ''}</div>` : ''; })
+   .onPolygonClick(f => {
+     const m = countryByIso(f.properties.iso);
+     if (!m) { toast(f.properties.n === 'United Arab Emirates' ? 'Home 🏠' : f.properties.n); return; }
+     globeTap = f.properties.iso; globeTint(g);
+     setTimeout(() => { globeTap = ''; globeTint(g); if (m.been) openTrip(m.c.name); else openCountry(m.c.i); }, 180);
+   });
+  fetch('./vendor/globe/countries.json').then(r => r.json()).then(j => { globeShapes = j.features; g.polygonsData(globeShapes); globeTint(g); }).catch(() => {});
   globeData(g);
   const ctl = g.controls(); ctl.autoRotate = true; ctl.autoRotateSpeed = 0.55; ctl.enablePan = false;
-  ctl.minDistance = 140; ctl.maxDistance = 600;
+  ctl.minDistance = 130; ctl.maxDistance = 650; ctl.enableZoom = true; ctl.enableRotate = true; ctl.rotateSpeed = 0.6; ctl.zoomSpeed = 0.8;
   g.pointOfView({lat:24, lng:42, altitude:2.0});
   let resume;
   globeBox.addEventListener('pointerdown', () => { ctl.autoRotate = false; clearTimeout(resume); });
