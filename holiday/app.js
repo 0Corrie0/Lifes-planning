@@ -75,7 +75,7 @@ if (!S.sh) {
   };
 }
 for (const k of ['favs','notes','names','eid','keyVisa','leave']) delete S[k];
-for (const k of ['favs','notes','picks']) S.sh[k] = S.sh[k] || {};
+for (const k of ['favs','notes','picks','mems']) S.sh[k] = S.sh[k] || {};
 S.sh.cfg = Object.assign({names:{c:'Corrie', l:'Layla'}, eid:true, keyVisa:false, allowance:30, t:0}, S.sh.cfg || {});
 S.sync = Object.assign({url:'', room:'', on:false}, S.sync || {});
 const SH = () => S.sh;
@@ -128,6 +128,7 @@ const I = {
   search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
   pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
   plane:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13.5l19-8-6.5 15-3-6.5z"/></svg>',
+  mems:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3c.5 2.6-1 4-2.2 5.4C8.6 9.8 7.3 11.3 7.3 13.7A4.7 4.7 0 0012 18.5a4.7 4.7 0 004.7-5c0-2.1-1-3.5-1.9-4.4-.2 1.2-.8 2.1-1.6 2.5.5-3.1-.2-6.4-1.2-8.6z"/><path d="M6 21h12"/></svg>',
   dice:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></svg>'
 };
 
@@ -379,6 +380,106 @@ function viewSaved() {
   </main>`;
 }
 
+
+/* ───────── MEMORIES ─────────
+   The places we actually went: where we slept, ate, drank and wandered,
+   rated in flames. 🔥 good · 🔥🔥 loved it · 🔥🔥🔥 on fire, go back. */
+const MKINDS = [
+  ['stay', '🛏', 'Stay'], ['eat', '🍽', 'Eat'], ['drink', '🍸', 'Drink'], ['coffee', '☕', 'Coffee'],
+  ['see', '🏛', 'See'], ['do', '🧗', 'Do'], ['beach', '🏖', 'Beach'], ['shop', '🛍', 'Shop']
+];
+const MK = Object.fromEntries(MKINDS.map(([id, ic, t]) => [id, {ic, t}]));
+const FLAME_WORDS = ['Not rated', 'Good', 'Loved it', 'On fire. Go back'];
+const flamesText = r => '🔥'.repeat(r || 0);
+const FLAME = '<svg viewBox="0 0 24 24"><path d="M12 2.5c.6 3-1.2 4.6-2.6 6.2C8 10.3 6.5 12 6.5 14.7A5.5 5.5 0 0012 20.5a5.5 5.5 0 005.5-5.8c0-2.4-1.2-4-2.2-5-.2 1.4-.9 2.4-1.9 2.9.6-3.6-.2-7.4-1.4-10.1z"/><path class="core" d="M12 20.5a2.6 2.6 0 01-2.6-2.7c0-1.6 1.3-2.6 2-3.8.2.9.8 1.5 1.5 1.8.4-.6.5-1.3.4-2 1 .9 1.3 2.2 1.3 3.2a2.6 2.6 0 01-2.6 3.5z"/></svg>';
+function flames(r, id, size = '') {
+  return `<span class="flames ${size}" role="radiogroup" aria-label="Rating">${[1, 2, 3].map(n =>
+    `<button class="fl ${n <= (r || 0) ? 'lit' : ''}" ${id ? `data-act="rate" data-id="${id}" data-v="${n}"` : `data-act="frate" data-v="${n}"`} aria-label="${FLAME_WORDS[n]}">${FLAME}</button>`).join('')}</span>`;
+}
+const mems = () => Object.entries(SH().mems).filter(([, m]) => m && !m.deleted).map(([id, m]) => ({id, ...m}));
+const memsIn = name => mems().filter(m => m.country === name).sort((a, b) => (b.r || 0) - (a.r || 0) || (b.d || '').localeCompare(a.d || ''));
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+function memMap(m) {
+  const c = C.find(x => x.name === m.country);
+  return m.lat ? `https://www.google.com/maps/search/?api=1&query=${m.lat},${m.lng}`
+    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(m.name + ', ' + (c ? c.city + ', ' : '') + m.country)}`;
+}
+function memRow(m, showCountry) {
+  const k = MK[m.k] || MK.see, c = C.find(x => x.name === m.country);
+  const meta = [showCountry && c ? flagOf(c.iso) + ' ' + esc(m.country) : '', k.t, m.d ? fmtDay(m.d) : '', m.by ? 'by ' + N(m.by) : ''].filter(Boolean).join(' · ');
+  return `<div class="row mem" data-act="editmem" data-v="${m.id}" role="button" tabindex="0">
+    <div class="mic">${k.ic}</div>
+    <div class="rmain"><div class="rname">${esc(m.name)}</div><div class="rmeta">${meta}</div>${m.note ? `<div class="mnote">${esc(m.note)}</div>` : ''}</div>
+    <div class="mside">${flames(m.r, m.id)}<a class="maplink" href="${memMap(m)}" target="_blank" rel="noopener" aria-label="Map">${I.pin}</a></div>
+  </div>`;
+}
+const fmtDay = s => { const d = D(s); return `${d.getDate()} ${MONS[d.getMonth()]} ${d.getFullYear()}`; };
+function viewMems() {
+  const all = mems(), f = S.mf || (S.mf = {k:'all', sort:'new'});
+  const countries = [...new Set(all.map(m => m.country))];
+  const fires = all.filter(m => m.r === 3);
+  let shown = all.filter(m => f.k === 'all' || (f.k === 'fire' ? m.r === 3 : m.k === f.k));
+  const groups = {};
+  shown.forEach(m => (groups[m.country] = groups[m.country] || []).push(m));
+  const order = Object.keys(groups).sort((x, y) => Math.max(...groups[y].map(m => m.t)) - Math.max(...groups[x].map(m => m.t)));
+  return header('', `Our <em>memories</em>`, all.length ? `${all.length} places in ${countries.length} ${countries.length === 1 ? 'country' : 'countries'} · ${fires.length} on fire` : 'Where we slept, ate and wandered. Add places while you are there.') + `<main class="wrap">
+    <button class="btn primary block" data-act="newmem">＋ Add a place</button>
+    ${all.length ? `
+    <div class="chips" style="margin-top:12px">${chip(f.k === 'all', 'mk', 'all', 'All')}${chip(f.k === 'fire', 'mk', 'fire', '🔥🔥🔥 Only')}${MKINDS.filter(([id]) => all.some(m => m.k === id)).map(([id, ic, t]) => chip(f.k === id, 'mk', id, ic + ' ' + t)).join('')}</div>
+    ${order.length ? order.map(name => { const c = C.find(x => x.name === name);
+      const arr = groups[name].sort((a, b) => f.sort === 'fire' ? (b.r || 0) - (a.r || 0) : (b.d || '').localeCompare(a.d || '') || b.t - a.t);
+      return `<div class="label" style="display:flex;align-items:center;gap:8px"><span style="font-size:18px">${c ? flagOf(c.iso) : ''}</span>${esc(name)} · ${arr.length}<span style="flex:1"></span>${c ? `<button class="chip" data-open="${c.i}" style="padding:4px 10px;font-size:12px">Country</button>` : ''}</div>${list(arr.map(m => memRow(m, false)))}`; }).join('')
+      : `<div class="card empty">None of those yet.</div>`}`
+    : `<div class="card empty"><div style="font-size:40px">🔥</div><p>Rate every place out of three flames.<br>🔥 Good · 🔥🔥 Loved it · 🔥🔥🔥 On fire, go back.</p></div>`}
+  </main>`;
+}
+let memDraft = null, memFrom = null;
+function openMemForm(id, country, push = true) {
+  const m = id ? SH().mems[id] : null;
+  memDraft = m ? {...m, id} : {id:null, country:country || S.lastMemCountry || '', k:'eat', name:'', r:0, note:'', d:ymd(today()), lat:null, lng:null};
+  memFrom = $('#sheet').dataset.view === 'country' ? $('#mapbox').dataset.c : null;
+  const sh = $('#sheet'); sh.dataset.view = 'memform';
+  paintMemForm();
+  sh.scrollTop = 0; sh.classList.add('open');
+  if (push) history.pushState({m:1}, '', '#memory');
+  if (!memDraft.id) setTimeout(() => $('#m-name') && $('#m-name').focus(), 300);
+}
+function paintMemForm() {
+  const m = memDraft;
+  $('#sheet').innerHTML = `<div class="bar"><button class="iconbtn" data-act="close" aria-label="Back">${I.back}</button><div class="sp"></div>
+    ${m.id ? `<button class="chip" data-act="delmem">Delete</button>` : ''}</div>
+  <div class="wrap"><h1 class="title">${m.id ? 'Edit' : 'Add a'} <em>${m.id ? 'memory' : 'place'}</em></h1>
+    <div class="label">What kind</div>
+    <div class="chips">${MKINDS.map(([id, ic, t]) => chip(m.k === id, 'fk', id, ic + ' ' + t)).join('')}</div>
+    <div class="label">Name</div>
+    <input class="txt" id="m-name" value="${esc(m.name)}" placeholder="e.g. Pera Palace, Karaköy Lokantası">
+    <div class="label">How good?</div>
+    <div class="card" style="text-align:center;margin-top:0">${flames(m.r, null, 'big')}<div class="small" style="margin-top:6px"><b>${FLAME_WORDS[m.r || 0]}</b></div></div>
+    <div class="label">Country</div>
+    <select class="txt" id="m-country"><option value="">Choose…</option>${C.map(c => `<option ${c.name === m.country ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
+    <div class="label">Where exactly</div>
+    <button class="btn block" data-act="here">${I.pin} ${m.lat ? `Pinned at ${m.lat.toFixed(4)}, ${m.lng.toFixed(4)} · tap to re-pin` : 'Pin where we are now'}</button>
+    <div class="label">When</div>
+    <input class="txt" id="m-date" type="date" value="${esc(m.d || '')}">
+    <div class="label">Note</div>
+    <textarea class="notes" id="m-note" placeholder="What to order, which room, who to ask for…">${esc(m.note || '')}</textarea>
+    <button class="btn primary block mt" data-act="savemem">Save</button>
+  </div>`;
+}
+function nearestCountry(lat, lng) {
+  let best = null, bd = 1e9;
+  for (const c of C) { const d = (c.lat - lat) ** 2 + ((c.lng - lng) * Math.cos(lat * Math.PI / 180)) ** 2; if (d < bd) { bd = d; best = c; } }
+  return best;
+}
+function readMemForm() {
+  if (!memDraft || !$('#m-name')) return;
+  memDraft.name = $('#m-name').value; memDraft.country = $('#m-country').value; memDraft.d = $('#m-date').value; memDraft.note = $('#m-note').value;
+}
+function backFromMem() {
+  memDraft = null;
+  if (memFrom != null) { openCountry(memFrom, false); memFrom = null; } else closeSheet();
+}
+
 /* ───────── COUNTRY ───────── */
 let mapRadius = 5;
 function visaCard(c, who) {
@@ -435,6 +536,10 @@ function openCountry(i, push = true) {
       <div class="seg" id="radseg">${[3, 5, 10].map(r => `<button class="${r === mapRadius ? 'on' : ''}" data-act="radius" data-v="${r}">${r} km</button>`).join('')}</div>
       <div class="mapbox" id="mapbox"></div>
       <div class="btns" id="mapbtns"></div>
+
+      <div class="label">Our memories here</div>
+      ${memsIn(c.name).length ? list(memsIn(c.name).map(m => memRow(m, false))) : `<p class="small">Nothing yet. When you are there, add the hotels, restaurants and places worth remembering.</p>`}
+      <button class="btn block" data-act="newmem" data-v="${esc(c.name)}">＋ Add a memory here</button>
 
       <div class="label">Our notes</div>
       <textarea class="notes" id="cnote" data-c="${esc(c.name)}" placeholder="Hotels, who recommended it, when we want to go…">${esc(noteOf(c.name))}</textarea>
@@ -497,7 +602,7 @@ function setPath(obj, path, val) {
 }
 function sharedEntries(doc) {
   const out = [];
-  for (const k of ['favs', 'notes', 'picks']) for (const [id, v] of Object.entries((doc && doc[k]) || {})) if (v && typeof v === 'object') out.push([k + '/' + id, v]);
+  for (const k of ['favs', 'notes', 'picks', 'mems']) for (const [id, v] of Object.entries((doc && doc[k]) || {})) if (v && typeof v === 'object') out.push([k + '/' + id, v]);
   if (doc && doc.cfg && typeof doc.cfg === 'object') out.push(['cfg', doc.cfg]);
   return out;
 }
@@ -554,7 +659,8 @@ const Sync = {
     save(false);
     const mine = news.filter(([, , v]) => v.by && v.by !== S.me);
     const fav = mine.find(([k, , v]) => k === 'favs' && v.on);
-    toast(fav ? `${N(fav[2].by)} saved ${fav[1]}` : mine.find(([k]) => k === 'notes') ? `${N(mine.find(([k]) => k === 'notes')[2].by)} added a note` : 'Updated from the other phone');
+    const mem = mine.find(([k, , v]) => k === 'mems' && !v.deleted);
+    toast(mem ? `${N(mem[2].by)} added ${mem[2].name} ${flamesText(mem[2].r)}` : fav ? `${N(fav[2].by)} saved ${fav[1]}` : mine.find(([k]) => k === 'notes') ? `${N(mine.find(([k]) => k === 'notes')[2].by)} added a note` : 'Updated from the other phone');
     render(); refreshSheet();
   },
   push(now = false) {
@@ -635,14 +741,14 @@ function openSettings(push = true) {
 }
 
 /* ───────── render & events ───────── */
-const TABS = [['explore', 'Explore'], ['now', 'Now'], ['days', 'Days off'], ['plan', 'Plan'], ['saved', 'Saved']];
+const TABS = [['explore', 'Explore'], ['now', 'Now'], ['days', 'Days off'], ['plan', 'Plan'], ['saved', 'Saved'], ['mems', 'Memories']];
 function applyTheme() {
   const dark = S.theme === 'dark' || (S.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
 }
 function render() {
   applyTheme();
-  const view = {explore:viewExplore, now:viewNow, days:viewDays, plan:viewPlan, saved:viewSaved}[S.tab] || viewExplore;
+  const view = {explore:viewExplore, now:viewNow, days:viewDays, plan:viewPlan, saved:viewSaved, mems:viewMems}[S.tab] || viewExplore;
   $('#app').innerHTML = view();
   const sort = $('#sort'); if (sort) sort.value = S.f.sort;
   document.querySelectorAll('#app .chips').forEach(row => { const on = row.querySelector('.chip.on'); if (on && on.offsetLeft + on.offsetWidth > row.clientWidth) row.scrollLeft = on.offsetLeft - 18; });
@@ -720,6 +826,33 @@ document.addEventListener('click', e => {
       const link = location.href.split('#')[0] + '#s=' + btoa(JSON.stringify({u:S.sync.url, r:S.sync.room}));
       share('Away: our holiday planner', 'Open this on your phone to join our holiday planner:', link); return;
     }
+    case 'newmem': openMemForm(null, v || ''); return;
+    case 'editmem': if (!e.target.closest('a')) openMemForm(v); return;
+    case 'rate': { const m = SH().mems[el.dataset.id]; if (!m) return; m.r = m.r === +v ? +v - 1 : +v; m.t = Date.now(); save(); if (navigator.vibrate) navigator.vibrate(12); render(); refreshSheet(); return; }
+    case 'mk': S.mf.k = v; break;
+    case 'fk': readMemForm(); memDraft.k = v; paintMemForm(); return;
+    case 'frate': readMemForm(); memDraft.r = memDraft.r === +v ? +v - 1 : +v; if (navigator.vibrate) navigator.vibrate(12); paintMemForm(); return;
+    case 'here': {
+      readMemForm();
+      if (!navigator.geolocation) { toast('No location on this device'); return; }
+      toast('Finding you…');
+      navigator.geolocation.getCurrentPosition(p => {
+        memDraft.lat = p.coords.latitude; memDraft.lng = p.coords.longitude;
+        if (!memDraft.country) memDraft.country = nearestCountry(memDraft.lat, memDraft.lng).name;
+        if ($('#sheet').dataset.view === 'memform') paintMemForm(); toast('Pinned');
+      }, () => toast('Location not allowed'), {enableHighAccuracy:true, timeout:15000});
+      return;
+    }
+    case 'savemem': {
+      readMemForm(); const m = memDraft;
+      if (!m.name.trim()) { toast('Give it a name'); $('#m-name').focus(); return; }
+      if (!m.country) { toast('Choose the country'); return; }
+      const id = m.id || newId(); const prev = SH().mems[id] || {};
+      SH().mems[id] = {country:m.country, k:m.k, name:m.name.trim(), r:m.r || 0, note:m.note.trim(), d:m.d || '', lat:m.lat || null, lng:m.lng || null, t:Date.now(), by:prev.by || S.me || ''};
+      S.lastMemCountry = m.country; save(); toast(m.r ? `Saved ${flamesText(m.r)}` : 'Saved');
+      history.back(); return;
+    }
+    case 'delmem': if (memDraft && memDraft.id && confirm(`Delete ${memDraft.name}?`)) { SH().mems[memDraft.id] = {deleted:true, t:Date.now()}; save(); toast('Deleted'); history.back(); } return;
     case 'reset': S.f = structuredClone(DEF.f); S.now = structuredClone(DEF.now); S.plan = structuredClone(DEF.plan); save(); toast('Filters reset'); return;
   }
   save(); render();
@@ -737,7 +870,7 @@ document.addEventListener('change', e => {
   if (e.target.id === 'sort') { S.f.sort = e.target.value; save(); render(); }
   if (e.target.id === 'allow') render();
 });
-addEventListener('popstate', () => { if ($('#sheet').classList.contains('open')) closeSheet(); });
+addEventListener('popstate', () => { const sh = $('#sheet'); if (!sh.classList.contains('open')) return; if (sh.dataset.view === 'memform') { backFromMem(); render(); } else closeSheet(); });
 addEventListener('resize', () => { const box = $('#mapbox'); if (box && box.dataset.c) drawMap(byIdx(box.dataset.c)); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 
