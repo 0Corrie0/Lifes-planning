@@ -75,7 +75,7 @@ if (!S.sh) {
   };
 }
 for (const k of ['favs','notes','names','eid','keyVisa','leave']) delete S[k];
-for (const k of ['favs','notes','picks','mems']) S.sh[k] = S.sh[k] || {};
+for (const k of ['favs','notes','picks','mems','trips']) S.sh[k] = S.sh[k] || {};
 S.sh.cfg = Object.assign({names:{c:'Corrie', l:'Layla'}, eid:true, keyVisa:false, allowance:30, t:0}, S.sh.cfg || {});
 S.sync = Object.assign({url:'', room:'', on:false}, S.sync || {});
 const SH = () => S.sh;
@@ -136,7 +136,7 @@ const I = {
   search:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
   pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
   plane:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13.5l19-8-6.5 15-3-6.5z"/></svg>',
-  mems:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3c.5 2.6-1 4-2.2 5.4C8.6 9.8 7.3 11.3 7.3 13.7A4.7 4.7 0 0012 18.5a4.7 4.7 0 004.7-5c0-2.1-1-3.5-1.9-4.4-.2 1.2-.8 2.1-1.6 2.5.5-3.1-.2-6.4-1.2-8.6z"/><path d="M6 21h12"/></svg>',
+  mems:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>',
   dice:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="15" cy="9" r="1.2" fill="currentColor"/><circle cx="9" cy="15" r="1.2" fill="currentColor"/></svg>'
 };
 
@@ -425,24 +425,161 @@ function memRow(m, showCountry) {
   </div>`;
 }
 const fmtDay = s => { const d = D(s); return `${d.getDate()} ${MONS[d.getMonth()]} ${d.getFullYear()}`; };
+/* ───────── BEEN THERE ─────────
+   A country holds every visit. Each visit is a trip with dates; memories fall
+   into the trip whose dates they sit inside. Memories outside any trip we
+   added are grouped by date, a new trip starting after a gap of 10+ days. */
+const BEEN_TOTAL = 195;
+/* A trip is a country and a month: "Bali, Mar 2026". Memories land in the
+   trip for the month they are dated. */
+const ymOf = t => t.ym || (t.from || '').slice(0, 7);
+const tripList = () => Object.entries(SH().trips).filter(([, t]) => t && !t.deleted && ymOf(t)).map(([id, t]) => ({id, ...t, ym:ymOf(t)}));
+function tripsIn(country) {
+  const by = {};
+  tripList().filter(t => t.country === country).forEach(t => { by[t.ym] = by[t.ym] || {id:t.ym, ym:t.ym, country, mems:[], added:[]}; by[t.ym].added.push(t.id); });
+  const undated = [];
+  for (const m of memsIn(country)) {
+    if (!m.d) { undated.push(m); continue; }
+    const ym = m.d.slice(0, 7); (by[ym] = by[ym] || {id:ym, ym, country, mems:[], added:[]}).mems.push(m);
+  }
+  const all = Object.values(by).sort((x, y) => y.ym.localeCompare(x.ym));
+  if (undated.length) { if (all.length === 1) all[0].mems.push(...undated); else all.push({id:'undated', ym:'', country, undated:true, mems:undated, added:[]}); }
+  return all;
+}
+const tripLabel = t => t.undated ? 'Date not set' : fmtMonth(t.ym);
+const tripShort = tripLabel;
+function beenList() {
+  const names = new Set([...mems().map(m => m.country), ...tripList().map(t => t.country)]);
+  return [...names].map(name => {
+    const c = C.find(x => x.name === name); if (!c) return null;
+    const trips = tripsIn(name), ms = memsIn(name), dated = trips.filter(t => t.ym);
+    return {name, c, trips, mems:ms, last:dated.length ? dated[0].ym : '', first:dated.length ? dated[dated.length - 1].ym : '',
+      t:Math.max(0, ...ms.map(m => m.t || 0), ...trips.map(t => t.t || 0))};
+  }).filter(Boolean).sort((x, y) => (y.last || '').localeCompare(x.last || '') || y.t - x.t);
+}
+const isBeen = name => memsIn(name).length > 0 || tripList().some(t => t.country === name);
+let BEmap = null, TRmap = null;
 function viewMems() {
-  const all = mems(), f = S.mf || (S.mf = {k:'all', sort:'new'});
-  const countries = [...new Set(all.map(m => m.country))];
-  const fires = all.filter(m => m.r === 3);
-  let shown = all.filter(m => f.k === 'all' || (f.k === 'fire' ? m.r === 3 : m.k === f.k));
-  const groups = {};
-  shown.forEach(m => (groups[m.country] = groups[m.country] || []).push(m));
-  const order = Object.keys(groups).sort((x, y) => Math.max(...groups[y].map(m => m.t)) - Math.max(...groups[x].map(m => m.t)));
-  return header('', `Our <em>memories</em>`, all.length ? `${all.length} places in ${countries.length} ${countries.length === 1 ? 'country' : 'countries'} · ${fires.length} on fire` : 'Where we slept, ate and wandered. Add places while you are there.') + `<main class="wrap">
-    <div class="btns"><button class="btn primary" data-act="newmem">＋ Add a place</button><button class="btn ink" data-act="nbnear">${I.pin} What's near us</button></div>
-    ${all.length ? `
-    <div class="chips" style="margin-top:12px">${chip(f.k === 'all', 'mk', 'all', 'All')}${chip(f.k === 'fire', 'mk', 'fire', '🔥🔥🔥 Only')}${MKINDS.filter(([id]) => all.some(m => m.k === id)).map(([id, ic, t]) => chip(f.k === id, 'mk', id, ic + ' ' + t)).join('')}</div>
-    ${order.length ? order.map(name => { const c = C.find(x => x.name === name);
-      const arr = groups[name].sort((a, b) => f.sort === 'fire' ? (b.r || 0) - (a.r || 0) : (b.d || '').localeCompare(a.d || '') || b.t - a.t);
-      return `<div class="label" style="display:flex;align-items:center;gap:8px"><span style="font-size:18px">${c ? flagOf(c.iso) : ''}</span>${esc(name)} · ${arr.length}<span style="flex:1"></span>${c ? `<button class="chip" data-open="${c.i}" style="padding:4px 10px;font-size:12px">Country</button>` : ''}</div>${list(arr.map(m => memRow(m, false)))}`; }).join('')
-      : `<div class="card empty">None of those yet.</div>`}`
-    : `<div class="card empty"><div style="font-size:40px">🔥</div><p>Rate every place out of three flames.<br>🔥 Good · 🔥🔥 Loved it · 🔥🔥🔥 On fire, go back.</p></div>`}
+  const been = beenList(), all = mems();
+  const fires = all.filter(m => m.r === 3).sort((a, b) => b.t - a.t);
+  const nTrips = been.reduce((s, b) => s + b.trips.length, 0);
+  const pct = Math.round(been.length / BEEN_TOTAL * 100);
+  return header('', `Where we've <em>been</em>`, been.length ? `${been.length} ${been.length === 1 ? 'country' : 'countries'} · ${pct}% of the world · ${all.length} places remembered` : 'Every country we go to lands on this map. Add a trip, then the places we loved.') + `<main class="wrap">
+    <div id="bemap" class="bemap"></div>
+    ${been.length ? `<div class="stats">
+      <div class="stat" style="--c:var(--accent)"><b>${been.length}</b><span>countries</span></div>
+      <div class="stat" style="--c:var(--sea)"><b>${nTrips}</b><span>trips</span></div>
+      <div class="stat" style="--c:var(--free)"><b>${all.length}</b><span>places</span></div>
+      <div class="stat" style="--c:#F26A21"><b>${fires.length}</b><span>🔥🔥🔥</span></div></div>` : ''}
+    <div class="btns" style="margin-top:12px"><button class="btn primary" data-act="newtrip">✈️ Add a trip</button><button class="btn ink" data-act="newmem">＋ Add a memory</button></div>
+    <button class="btn block" data-act="nbnear" style="margin-top:8px">${I.pin} What's near us</button>
+    ${fires.length ? `<div class="label">On fire 🔥🔥🔥</div><div class="chips">${fires.slice(0, 12).map(m => { const c = C.find(x => x.name === m.country); return `<button class="chip" data-act="editmem" data-v="${m.id}">${c ? flagOf(c.iso) : ''} ${esc(m.name)}</button>`; }).join('')}</div>` : ''}
+    ${been.length ? `<div class="label">Countries · ${been.length}</div>` + list(been.map(b => {
+      const kinds = MKINDS.filter(([id]) => b.mems.some(m => m.k === id)).map(([id, ic]) => `${ic}${b.mems.filter(m => m.k === id).length}`).join('  ');
+      const best = b.mems.reduce((x, m) => (m.r || 0) > (x ? x.r || 0 : -1) ? m : x, null);
+      const nt = b.trips.filter(t => !t.undated).length;
+      return `<div class="row" data-act="trip" data-v="${esc(b.name)}" role="button" tabindex="0">
+        <div class="flag">${flagOf(b.c.iso)}</div>
+        <div class="rmain"><div class="rname">${esc(b.name)}${nt > 1 ? ` <span class="times">${nt}×</span>` : ''}</div>
+          <div class="rmeta">${[b.last ? 'Last ' + fmtMonth(b.last) : '', `${nt} ${nt === 1 ? 'trip' : 'trips'}`, `${b.mems.length} ${b.mems.length === 1 ? 'memory' : 'memories'}`].filter(Boolean).join(' · ')}</div>
+          ${kinds ? `<div class="kinds">${kinds}</div>` : ''}</div>
+        ${best && best.r ? `<div class="small" style="flex:none;text-align:right">${flamesText(best.r)}<br>${esc(best.name.length > 14 ? best.name.slice(0, 13) + '…' : best.name)}</div>` : ''}
+      </div>`; }))
+      : `<div class="card empty"><div style="font-size:40px">🗺️</div><p>No pins yet.<br>Add a trip, then rate the places out of three flames:<br>🔥 Good · 🔥🔥 Loved it · 🔥🔥🔥 On fire, go back.</p></div>`}
   </main>`;
+}
+const fmtMonth = s => { const [y, m] = s.split('-'); return `${MONS[+m - 1]} ${y}`; };
+const tripSub = t => [`${t.mems.length} ${t.mems.length === 1 ? 'memory' : 'memories'}`, ...t.mems.filter(m => m.k === 'stay').slice(0, 2).map(m => '🛏 ' + m.name)].join(' · ');
+const pinIcon = b => { const nt = b.trips.filter(t => !t.undated).length;
+  return L.divIcon({className:'', html:`<div class="bpin"><span>${flagOf(b.c.iso)}</span>${nt > 1 ? `<i>${nt}×</i>` : ''}</div>`, iconSize:[34, 34], iconAnchor:[17, 17]}); };
+function tiles(map) {
+  const dark = document.documentElement.dataset.theme === 'dark';
+  return L.tileLayer(`https://{s}.basemaps.cartocdn.com/${dark ? 'dark_all' : 'rastertiles/voyager'}/{z}/{x}/{y}{r}.png`,
+    {subdomains:'abcd', maxZoom:20, attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · © <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map);
+}
+function initBeenMap() {
+  if (BEmap) { BEmap.remove(); BEmap = null; }
+  const el = $('#bemap'); if (!el || typeof L === 'undefined') return;
+  BEmap = L.map(el, {zoomControl:false, worldCopyJump:true, minZoom:1, zoomSnap:0.5}).setView([25, 30], 1);
+  tiles(BEmap);
+  const been = beenList();
+  been.forEach(b => L.marker([b.c.lat, b.c.lng], {icon:pinIcon(b), title:b.name}).on('click', () => openTrip(b.name)).addTo(BEmap));
+  if (been.length) BEmap.fitBounds(L.latLngBounds(been.map(b => [b.c.lat, b.c.lng])).pad(0.4), {maxZoom:4});
+  setTimeout(() => BEmap && BEmap.invalidateSize(), 50);
+}
+
+/* One country we've been to: every visit, every memory. Bar 1 picks the trip,
+   bar 2 the kind of place. */
+let TRIP = {name:'', k:'all', trip:'all'};
+function tripHead(t) {
+  const canDel = t.added.length && !t.mems.length;
+  return `<div class="triphead"><div style="flex:1"><b>${esc(t.country.split(" — ").pop())}, ${tripLabel(t)}</b><div class="small">${esc(tripSub(t))}</div></div>
+    ${canDel ? `<button class="chip" data-act="deltrip" data-v="${t.added.join(',')}" style="font-size:12px;padding:4px 10px">Remove</button>` : ''}</div>`;
+}
+function openTrip(name, push = true) {
+  const c = C.find(x => x.name === name); if (!c) return;
+  if (push) { rememberSheet(); if (TRIP.name !== name) TRIP = {name, k:'all', trip:'all'}; }
+  const sh = $('#sheet'); sh.dataset.view = 'trip'; sh.dataset.trip = name;
+  const trips = tripsIn(name);
+  if (TRIP.trip !== 'all' && !trips.some(t => t.id === TRIP.trip)) TRIP.trip = 'all';
+  const inTrip = TRIP.trip === 'all' ? memsIn(name) : trips.find(t => t.id === TRIP.trip).mems;
+  const kinds = MKINDS.filter(([id]) => inTrip.some(m => m.k === id));
+  if (TRIP.k !== 'all' && TRIP.k !== 'fire' && !inTrip.some(m => m.k === TRIP.k)) TRIP.k = 'all';
+  const keep = m => TRIP.k === 'all' || (TRIP.k === 'fire' ? m.r === 3 : m.k === TRIP.k);
+  const nt = trips.filter(t => !t.undated).length;
+  const dated = trips.filter(t => t.ym);
+  const body = (TRIP.trip === 'all' ? trips : trips.filter(t => t.id === TRIP.trip)).map(t => {
+    const ms = t.mems.filter(keep);
+    if (!ms.length && TRIP.k !== 'all') return '';
+    return tripHead(t) + (ms.length ? list(ms.map(m => memRow(m, false))) : `<div class="card empty" style="padding:16px">No memories on this trip yet.</div>`);
+  }).join('');
+  if (TRmap) { TRmap.remove(); TRmap = null; }
+  sh.innerHTML = `<div class="bar"><button class="iconbtn" data-act="close" aria-label="Back">${I.back}</button><div class="sp"></div>
+      <button class="chip" data-open="${c.i}">Country page</button></div>
+    <div class="wrap">
+      <div class="dhero"><div class="flag">${flagOf(c.iso)}</div><div><h2>${esc(name)}</h2>
+        <div class="rmeta">${nt} ${nt === 1 ? 'trip' : 'trips'}${dated.length ? ` · ${dated.length > 1 ? 'first ' + fmtMonth(dated[dated.length - 1].ym) + ' · ' : ''}last ${fmtMonth(dated[0].ym)}` : ''}</div></div></div>
+      <div class="kindbar">
+        ${trips.length > 1 ? `<div class="barrow">${chip(TRIP.trip === 'all', 'tt', 'all', `All trips <span class="n">${nt}</span>`)}${trips.map(t => chip(TRIP.trip === t.id, 'tt', t.id, `✈️ ${tripShort(t)}`)).join('')}</div>` : ''}
+        <div class="barrow">${chip(TRIP.k === 'all', 'tk', 'all', `All <span class="n">${inTrip.length}</span>`)}${inTrip.some(m => m.r === 3) ? chip(TRIP.k === 'fire', 'tk', 'fire', `🔥🔥🔥 <span class="n">${inTrip.filter(m => m.r === 3).length}</span>`) : ''}${kinds.map(([id, ic, t]) => chip(TRIP.k === id, 'tk', id, `${ic} ${t} <span class="n">${inTrip.filter(m => m.k === id).length}</span>`)).join('')}</div>
+      </div>
+      ${inTrip.some(m => m.lat) ? `<div id="trmap" class="trmap"></div>` : ''}
+      ${body || `<div class="card empty">Nothing here yet.</div>`}
+      <div class="btns mt"><button class="btn primary" data-act="newmem" data-v="${esc(name)}">＋ Add a memory</button><button class="btn ink" data-act="newtrip" data-v="${esc(name)}">✈️ Add a trip</button></div>
+      <button class="btn block" data-act="nbopen" data-v="5" data-c="${c.i}" style="margin-top:8px">${I.pin} What's around ${esc(c.city)}</button>
+    </div>`;
+  sh.classList.add('open');
+  if (push) { sh.scrollTop = 0; history.pushState({t:1}, '', '#been'); }
+  if ($('#trmap') && typeof L !== 'undefined') {
+    TRmap = L.map('trmap', {zoomControl:false}).setView([c.lat, c.lng], 11); tiles(TRmap);
+    const pts = inTrip.filter(m => m.lat && keep(m));
+    pts.forEach(m => L.marker([m.lat, m.lng], {icon:L.divIcon({className:'', html:`<div class="mpin">${(MK[m.k] || MK.see).ic}</div>`, iconSize:[30, 30], iconAnchor:[15, 15]})})
+      .bindTooltip(`${esc(m.name)} ${flamesText(m.r)}`, {direction:'top', offset:[0, -12]}).on('click', () => openMemForm(m.id)).addTo(TRmap));
+    if (pts.length) TRmap.fitBounds(L.latLngBounds(pts.map(m => [m.lat, m.lng])).pad(0.3), {maxZoom:15});
+    setTimeout(() => TRmap && TRmap.invalidateSize(), 320);
+  }
+}
+
+/* Add a trip: just the country and the month. */
+let tripDraft = null;
+function openTripForm(id, country, push = true) {
+  if (push) rememberSheet();
+  const now = today();
+  tripDraft = {country:country || '', m:now.getMonth() + 1, y:now.getFullYear()};
+  const sh = $('#sheet'); sh.dataset.view = 'tripform';
+  const d = tripDraft, years = []; for (let y = now.getFullYear() + 1; y >= now.getFullYear() - 40; y--) years.push(y);
+  sh.innerHTML = `<div class="bar"><button class="iconbtn" data-act="close" aria-label="Back">${I.back}</button><div class="sp"></div></div>
+  <div class="wrap"><h1 class="title">Add a <em>trip</em></h1>
+    <div class="label">Where</div>
+    <select class="txt" id="t-country"><option value="">Choose a country…</option>${C.map(c => `<option ${c.name === d.country ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
+    <div class="label">When</div>
+    <div class="btns"><select class="txt" id="t-month">${MONTHS.map((m, i) => `<option value="${i + 1}" ${i + 1 === d.m ? 'selected' : ''}>${m}</option>`).join('')}</select>
+      <select class="txt" id="t-year">${years.map(y => `<option ${y === d.y ? 'selected' : ''}>${y}</option>`).join('')}</select></div>
+    <button class="btn primary block mt" data-act="savetrip">Save trip</button>
+    <p class="small">Memories dated in that month are filed under the trip automatically.</p>
+  </div>`;
+  sh.scrollTop = 0; sh.classList.add('open');
+  if (push) history.pushState({tf:1}, '', '#trip');
 }
 let memDraft = null;
 function openMemForm(id, country, push = true, prefill = null) {
@@ -472,10 +609,15 @@ function paintMemForm() {
     <button class="btn block" data-act="here">${I.pin} ${m.lat ? `Pinned at ${m.lat.toFixed(4)}, ${m.lng.toFixed(4)} · tap to re-pin` : 'Pin where we are now'}</button>
     <div class="label">When</div>
     <input class="txt" id="m-date" type="date" value="${esc(m.d || '')}">
+    <div class="small" id="m-trip" style="margin-top:6px">${memTripHint(m)}</div>
     <div class="label">Note</div>
     <textarea class="notes" id="m-note" placeholder="What to order, which room, who to ask for…">${esc(m.note || '')}</textarea>
     <button class="btn primary block mt" data-act="savemem">Save</button>
   </div>`;
+}
+function memTripHint(m) {
+  if (!m.country || !m.d) return '';
+  return `✈️ Filed under ${esc(m.country)}, ${fmtMonth(m.d.slice(0, 7))}`;
 }
 function nearestCountry(lat, lng) {
   let best = null, bd = 1e9;
@@ -492,7 +634,7 @@ const sheetStack = [];
 function rememberSheet() {
   const sh = $('#sheet'); if (!sh.classList.contains('open')) return;
   const v = sh.dataset.view, y = sh.scrollTop, c = sh.dataset.c;
-  const back = v === 'country' ? () => openCountry(c, false) : v === 'nearby' ? () => openNearby(null, false) : v === 'settings' ? () => openSettings(false) : null;
+  const back = v === 'country' ? () => openCountry(c, false) : v === 'nearby' ? () => openNearby(null, false) : v === 'trip' ? (n => () => openTrip(n, false))(sh.dataset.trip) :  v === 'settings' ? () => openSettings(false) : null;
   if (back) sheetStack.push(() => { back(); sh.scrollTop = y; });
 }
 
@@ -794,7 +936,7 @@ function openCountry(i, push = true) {
       </div>
       <a class="btn block" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.name)}" target="_blank" rel="noopener">${I.pin} Show ${esc(c.name)} in Google Maps</a>
 
-      <div class="label">Our memories here</div>
+      <div class="label" style="display:flex;align-items:center">Our memories here<span style="flex:1"></span>${isBeen(c.name) ? `<button class="chip on" data-act="trip" data-v="${esc(c.name)}" style="padding:4px 10px;font-size:12px">✓ Been here · ${tripsIn(c.name).filter(t => !t.undated).length} ${tripsIn(c.name).filter(t => !t.undated).length === 1 ? 'trip' : 'trips'}</button>` : `<button class="chip" data-act="newtrip" data-v="${esc(c.name)}" style="padding:4px 10px;font-size:12px">✈️ Add a trip</button>`}</div>
       ${memsIn(c.name).length ? list(memsIn(c.name).map(m => memRow(m, false))) : `<p class="small">Nothing yet. When you are there, add the hotels, restaurants and places worth remembering.</p>`}
       <button class="btn block" data-act="newmem" data-v="${esc(c.name)}">＋ Add a memory here</button>
 
@@ -813,7 +955,7 @@ function openCountry(i, push = true) {
   sh.classList.add('open');
   if (push) history.pushState({c:c.i}, '', '#' + encodeURIComponent(c.name));
 }
-function closeSheet() { const sh = $('#sheet'); sh.classList.remove('open'); sh.dataset.view = ''; sh.dataset.c = ''; sheetStack.length = 0; if (NBmap) { NBmap.remove(); NBmap = null; } render(); }
+function closeSheet() { const sh = $('#sheet'); sh.classList.remove('open'); sh.dataset.view = ''; sh.dataset.c = ''; sheetStack.length = 0; if (NBmap) { NBmap.remove(); NBmap = null; } if (TRmap) { TRmap.remove(); TRmap = null; } render(); }
 
 
 /* ───────── both phones ─────────
@@ -837,7 +979,7 @@ function setPath(obj, path, val) {
 }
 function sharedEntries(doc) {
   const out = [];
-  for (const k of ['favs', 'notes', 'picks', 'mems']) for (const [id, v] of Object.entries((doc && doc[k]) || {})) if (v && typeof v === 'object') out.push([k + '/' + id, v]);
+  for (const k of ['favs', 'notes', 'picks', 'mems', 'trips']) for (const [id, v] of Object.entries((doc && doc[k]) || {})) if (v && typeof v === 'object') out.push([k + '/' + id, v]);
   if (doc && doc.cfg && typeof doc.cfg === 'object') out.push(['cfg', doc.cfg]);
   return out;
 }
@@ -895,6 +1037,8 @@ const Sync = {
     const mine = news.filter(([, , v]) => v.by && v.by !== S.me);
     const fav = mine.find(([k, , v]) => k === 'favs' && v.on);
     const mem = mine.find(([k, , v]) => k === 'mems' && !v.deleted);
+    const trp = mine.find(([k, , v]) => k === 'trips' && !v.deleted);
+    if (trp && !mem) { toast(`${N(trp[2].by)} added a trip to ${trp[2].country} ✈️`); render(); refreshSheet(); return; }
     toast(mem ? `${N(mem[2].by)} added ${mem[2].name} ${flamesText(mem[2].r)}` : fav ? `${N(fav[2].by)} saved ${fav[1]}` : mine.find(([k]) => k === 'notes') ? `${N(mine.find(([k]) => k === 'notes')[2].by)} added a note` : 'Updated from the other phone');
     render(); refreshSheet();
   },
@@ -931,6 +1075,7 @@ function refreshSheet() {
   if (!sh.classList.contains('open') || (document.activeElement && document.activeElement.id === 'cnote')) return;
   if (sh.dataset.view === 'country') { const y = sh.scrollTop; openCountry(sh.dataset.c, false); sh.scrollTop = y; }
   else if (sh.dataset.view === 'nearby') paintNbList();
+  else if (sh.dataset.view === 'trip') { const y = sh.scrollTop; openTrip(sh.dataset.trip, false); sh.scrollTop = y; }
   else if (sh.dataset.view === 'settings') { const y = sh.scrollTop; openSettings(false); sh.scrollTop = y; }
 }
 
@@ -978,7 +1123,7 @@ function openSettings(push = true) {
 }
 
 /* ───────── render & events ───────── */
-const TABS = [['explore', 'Explore'], ['now', 'When'], ['days', 'Days off'], ['plan', 'Plan'], ['saved', 'Saved'], ['mems', 'Memories']];
+const TABS = [['explore', 'Explore'], ['now', 'When'], ['days', 'Days off'], ['plan', 'Plan'], ['saved', 'Saved'], ['mems', 'Been']];
 function applyTheme() {
   const dark = S.theme === 'dark' || (S.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
@@ -986,7 +1131,9 @@ function applyTheme() {
 function render() {
   applyTheme();
   const view = {explore:viewExplore, now:viewNow, days:viewDays, plan:viewPlan, saved:viewSaved, mems:viewMems}[S.tab] || viewExplore;
+  if (BEmap) { BEmap.remove(); BEmap = null; }
   $('#app').innerHTML = view();
+  if (S.tab === 'mems') initBeenMap();
   const sort = $('#sort'); if (sort) sort.value = S.f.sort;
   document.querySelectorAll('#app .chips').forEach(row => { const on = row.querySelector('.chip.on'); if (on && on.offsetLeft + on.offsetWidth > row.clientWidth) row.scrollLeft = on.offsetLeft - 18; });
   const nf = C.filter(isFav).length;
@@ -1076,10 +1223,27 @@ document.addEventListener('click', e => {
       const link = location.href.split('#')[0] + '#s=' + btoa(JSON.stringify({u:S.sync.url, r:S.sync.room}));
       share('Away: our holiday planner', 'Open this on your phone to join our holiday planner:', link); return;
     }
-    case 'newmem': openMemForm(null, v || ''); return;
+    case 'newmem': {
+      const sh = $('#sheet'); let pre = null;
+      if (sh.dataset.view === 'trip' && TRIP.trip !== 'all' && TRIP.trip !== 'undated' && ymd(today()).slice(0, 7) !== TRIP.trip) pre = {d:TRIP.trip + '-01'};
+      openMemForm(null, v || '', true, pre); return;
+    }
     case 'editmem': if (!e.target.closest('a')) openMemForm(v); return;
     case 'rate': { const m = SH().mems[el.dataset.id]; if (!m) return; m.r = m.r === +v ? +v - 1 : +v; m.t = Date.now(); save(); if (navigator.vibrate) navigator.vibrate(12); render(); refreshSheet(); return; }
-    case 'mk': S.mf.k = v; break;
+    case 'trip': openTrip(v); return;
+    case 'tk': TRIP.k = v; { const sh = $('#sheet'), y = sh.scrollTop; openTrip(TRIP.name, false); sh.scrollTop = y; } return;
+    case 'tt': TRIP.trip = v; TRIP.k = 'all'; { const sh = $('#sheet'), y = sh.scrollTop; openTrip(TRIP.name, false); sh.scrollTop = y; } return;
+    case 'newtrip': openTripForm(null, v || ''); return;
+    case 'savetrip': {
+      const country = $('#t-country').value, ym = `${$('#t-year').value}-${String($('#t-month').value).padStart(2, '0')}`;
+      if (!country) { toast('Choose the country'); return; }
+      if (!tripList().some(t => t.country === country && t.ym === ym)) SH().trips[newId()] = {country, ym, t:Date.now(), by:S.me || ''};
+      save(); toast(`${country}, ${fmtMonth(ym)} ✈️`);
+      TRIP = {name:country, k:'all', trip:ym};
+      if (sheetStack.length) { const prev = $('#sheet'); history.back(); return; }
+      history.replaceState({t:1}, '', '#been'); openTrip(country, false); render(); return;
+    }
+    case 'deltrip': if (confirm('Remove this trip?')) { v.split(',').forEach(id => { SH().trips[id] = {deleted:true, t:Date.now()}; }); save(); toast('Trip removed'); refreshSheet(); render(); } return;
     case 'fk': readMemForm(); memDraft.k = v; paintMemForm(); return;
     case 'frate': readMemForm(); memDraft.r = memDraft.r === +v ? +v - 1 : +v; if (navigator.vibrate) navigator.vibrate(12); paintMemForm(); return;
     case 'here': {
@@ -1117,6 +1281,7 @@ document.addEventListener('input', e => {
   else if (t.id === 'sy-url' || t.id === 'sy-room') { /* read on Connect */ }
 });
 document.addEventListener('change', e => {
+  if ((e.target.id === 'm-date' || e.target.id === 'm-country') && memDraft) { readMemForm(); $('#m-trip').innerHTML = memTripHint(memDraft); }
   if (e.target.id === 'sort') { S.f.sort = e.target.value; save(); render(); }
   if (e.target.id === 'allow') render();
 });
