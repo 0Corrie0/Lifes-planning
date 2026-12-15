@@ -978,7 +978,7 @@ function openSettings(push = true) {
 }
 
 /* ───────── render & events ───────── */
-const TABS = [['explore', 'Explore'], ['now', 'Now'], ['days', 'Days off'], ['plan', 'Plan'], ['saved', 'Saved'], ['mems', 'Memories']];
+const TABS = [['explore', 'Explore'], ['now', 'When'], ['days', 'Days off'], ['plan', 'Plan'], ['saved', 'Saved'], ['mems', 'Memories']];
 function applyTheme() {
   const dark = S.theme === 'dark' || (S.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
