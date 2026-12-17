@@ -51,7 +51,7 @@ const flyBucket = h => FLY.find(f => f.t(h));
 
 /* ───────── saved state ───────── */
 const KEY = 'away.v1';
-const APP_VERSION = 14;
+const APP_VERSION = 15;
 const DEF = {
   names:{c:'Corrie', l:'Layla'}, eid:true, keyVisa:false, theme:'auto', me:'',
   favs:{}, notes:{}, leave:{allowance:30, picks:{}},
@@ -1257,9 +1257,10 @@ document.addEventListener('click', e => {
   const v = el.dataset.v, f = S.f;
   switch (el.dataset.act) {
     case 'tab': S.tab = v; window.scrollTo(0, 0); break;
-    case 'vwho': f.vwho = v; break;
+    case 'vwho': f.vwho = v; if (f.easy !== 'any') f.easy = v; break;
     case 'vtype': toggleIn(f.vtypes, v); break;
-    case 'easy': f.easy = v; break;
+    // "Easy for" one of us also shows the visas for that passport, so the boxes above match
+    case 'easy': f.easy = v; if (v !== 'any') f.vwho = v; break;
     case 'fly': if (v === 'any') f.flys = []; else toggleIn(f.flys, v); break;
     case 'direct': f.direct = !f.direct; break;
     case 'region': if (v === 'All') f.regions = []; else toggleIn(f.regions, v); break;
