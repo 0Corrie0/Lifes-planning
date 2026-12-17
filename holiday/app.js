@@ -55,7 +55,7 @@ const DEF = {
   names:{c:'Corrie', l:'Layla'}, eid:true, keyVisa:false, theme:'auto', me:'',
   favs:{}, notes:{}, leave:{allowance:30, picks:{}},
   tab:'explore',
-  f:{q:'', easy:'any', vwho:'both', vtype:'any', fly:'any', region:'All', month:0, direct:false, sort:'az'},
+  f:{q:'', easy:'any', vwho:'both', vtypes:[], flys:[], regions:[], months:[], direct:false, sort:'az'},
   now:{month:CUR_M, easyOnly:true},
   plan:{kind:'week', month:CUR_M, who:'both', budget:0, embassy:false}
 };
@@ -82,6 +82,14 @@ const SH = () => S.sh;
 const cfg = () => S.sh.cfg;
 const touchCfg = () => { cfg().t = Date.now(); };
 if (!S.f.v2) { S.f.vwho = 'both'; S.f.v2 = 1; }
+/* Visa type, flight time, region and month are multi-select now: carry over a single old choice. */
+{ const f = S.f;
+  if ('vtype' in f) { if (f.vtype !== 'any') f.vtypes = [f.vtype]; delete f.vtype; }
+  if ('fly' in f) { if (f.fly !== 'any') f.flys = [f.fly]; delete f.fly; }
+  if ('region' in f) { if (f.region !== 'All') f.regions = [f.region]; delete f.region; }
+  if ('month' in f) { if (f.month) f.months = [f.month]; delete f.month; }
+  for (const k of ['vtypes','flys','regions','months']) if (!Array.isArray(f[k])) f[k] = []; }
+const toggleIn = (arr, v) => { const i = arr.indexOf(v); i < 0 ? arr.push(v) : arr.splice(i, 1); };
 const save = (push = true) => { localStorage.setItem(KEY, JSON.stringify(S)); if (push) Sync.push(); };
 const N = who => esc((cfg().names || {})[who] || (who === 'c' ? 'Corrie' : 'Layla'));
 const noteOf = name => (SH().notes[name] && SH().notes[name].text) || '';
@@ -172,12 +180,12 @@ function filtered(skipType) {
   const f = S.f, q = f.q.trim().toLowerCase();
   return C.filter(c => {
     if (q && !(c.name.toLowerCase().includes(q) || c.city.toLowerCase().includes(q) || c.region.toLowerCase().includes(q))) return false;
-    if (f.region !== 'All' && c.region !== f.region) return false;
-    if (f.fly !== 'any' && flyBucket(c.hours).id !== f.fly) return false;
+    if (f.regions.length && !f.regions.includes(c.region)) return false;
+    if (f.flys.length && !f.flys.includes(flyBucket(c.hours).id)) return false;
     if (f.direct && !c.direct) return false;
-    if (f.month && season(c, f.month) !== 'good') return false;
+    if (f.months.length && !f.months.some(m => season(c, m) === 'good')) return false;
     if (f.easy !== 'any' && !okFor(c, f.easy)) return false;
-    if (!skipType && f.vtype !== 'any' && grp(eff(c, f.vwho)) !== f.vtype) return false;
+    if (!skipType && f.vtypes.length && !f.vtypes.includes(grp(eff(c, f.vwho)))) return false;
     return true;
   });
 }
@@ -204,28 +212,31 @@ function viewExplore() {
     <div class="label">Visas for</div>
     <div class="chips">${chip(f.vwho === 'both', 'vwho', 'both', '👫 Together')}${chip(f.vwho === 'l', 'vwho', 'l', `${N('l')} · Syrian`)}${chip(f.vwho === 'c', 'vwho', 'c', `${N('c')} · South African`)}</div>
     ${f.vwho === 'both' ? `<p class="small" style="margin:6px 0 0">Going together, each trip counts as the harder of your two visas.</p>` : ''}
-    <div class="stats">${VGROUPS.map(([k, t]) => `<button class="stat ${f.vtype === k ? 'on' : ''}" style="--c:var(--${k})" data-act="vtype" data-v="${k}"><b>${counts[k]}</b><span>${t}</span></button>`).join('')}</div>
+    <div class="stats">${VGROUPS.map(([k, t]) => `<button class="stat ${f.vtypes.includes(k) ? 'on' : ''}" style="--c:var(--${k})" data-act="vtype" data-v="${k}"><b>${counts[k]}</b><span>${t}</span></button>`).join('')}</div>
+    <p class="small" style="margin:6px 0 0">Tap more than one visa type, flight time, region or month to see them together.</p>
 
     <div class="label">Easy for</div>
     <div class="chips">${chip(f.easy === 'any', 'easy', 'any', 'Anyone')}${chip(f.easy === 'both', 'easy', 'both', 'Both of us')}${chip(f.easy === 'l', 'easy', 'l', `${N('l')}`)}${chip(f.easy === 'c', 'easy', 'c', `${N('c')}`)}</div>
 
     <div class="label">Flight from Dubai</div>
-    <div class="chips">${chip(f.fly === 'any', 'fly', 'any', 'Any')}${FLY.map(x => chip(f.fly === x.id, 'fly', x.id, x.label, '')).join('')}${chip(f.direct, 'direct', '1', 'Direct only')}</div>
+    <div class="chips">${chip(!f.flys.length, 'fly', 'any', 'Any')}${FLY.map(x => chip(f.flys.includes(x.id), 'fly', x.id, x.label, '')).join('')}${chip(f.direct, 'direct', '1', 'Direct only')}</div>
 
     <div class="label">Region</div>
-    <div class="chips">${chip(f.region === 'All', 'region', 'All', 'All')}${REGIONS.map(r => chip(f.region === r, 'region', r, r)).join('')}</div>
+    <div class="chips">${chip(!f.regions.length, 'region', 'All', 'All')}${REGIONS.map(r => chip(f.regions.includes(r), 'region', r, r)).join('')}</div>
 
     <div class="label">Good weather in</div>
-    <div class="chips">${chip(!f.month, 'fmonth', 0, 'Any month')}${MONS.map((m, i) => chip(f.month === i + 1, 'fmonth', i + 1, m + (i + 1 === CUR_M ? ' · now' : ''))).join('')}</div>
+    <div class="chips">${chip(!f.months.length, 'fmonth', 0, 'Any month')}${MONS.map((m, i) => chip(f.months.includes(i + 1), 'fmonth', i + 1, m + (i + 1 === CUR_M ? ' · now' : ''))).join('')}</div>
 
     <div class="toolbar"><span>${res.length} ${res.length === 1 ? 'country' : 'countries'}</span><span class="sp"></span>
       ${hasFilters() ? `<button class="chip" data-act="clear">Clear</button>` : ''}
       <select class="sel" id="sort"><option value="az">A–Z</option><option value="fly">Shortest flight</option><option value="price">Cheapest</option><option value="easy">Easiest visas</option></select></div>
-    ${list(res.map(c => row(c, {month:f.month || CUR_M})))}
+    ${list(res.map(c => row(c, {month:bestOf(c, f.months)})))}
     <p class="small">Green dot: good weather this month. Pills: <b>${N('c')[0]}</b> ${N('c')}, <b>${N('l')[0]}</b> ${N('l')}. Visa rules last checked ${VISA_CHECKED}. Always confirm with the embassy or airline before booking.</p>
   </main>`;
 }
-const hasFilters = () => { const f = S.f, d = DEF.f; return f.q || f.easy !== d.easy || f.vtype !== d.vtype || f.fly !== d.fly || f.region !== d.region || f.month || f.direct; };
+const hasFilters = () => { const f = S.f; return f.q || f.easy !== DEF.f.easy || f.vtypes.length || f.flys.length || f.regions.length || f.months.length || f.direct; };
+/* the month a row's weather dot shows: this month if picked, else the first picked month that's good there */
+const bestOf = (c, ms) => !ms.length ? CUR_M : ms.includes(CUR_M) ? CUR_M : (ms.slice().sort((a, b) => a - b).find(m => season(c, m) === 'good') || ms[0]);
 
 /* ───────── GOOD RIGHT NOW ───────── */
 function viewNow() {
@@ -1245,12 +1256,12 @@ document.addEventListener('click', e => {
   switch (el.dataset.act) {
     case 'tab': S.tab = v; window.scrollTo(0, 0); break;
     case 'vwho': f.vwho = v; break;
-    case 'vtype': f.vtype = f.vtype === v ? 'any' : v; break;
+    case 'vtype': toggleIn(f.vtypes, v); break;
     case 'easy': f.easy = v; break;
-    case 'fly': f.fly = v; break;
+    case 'fly': if (v === 'any') f.flys = []; else toggleIn(f.flys, v); break;
     case 'direct': f.direct = !f.direct; break;
-    case 'region': f.region = v; break;
-    case 'fmonth': f.month = +v; break;
+    case 'region': if (v === 'All') f.regions = []; else toggleIn(f.regions, v); break;
+    case 'fmonth': if (+v === 0) f.months = []; else toggleIn(f.months, +v); break;
     case 'clear': S.f = Object.assign(structuredClone(DEF.f), {vwho:f.vwho, sort:f.sort}); break;
     case 'nmonth': S.now.month = +v; break;
     case 'easyOnly': S.now.easyOnly = !S.now.easyOnly; break;
