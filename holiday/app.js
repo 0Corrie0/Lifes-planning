@@ -51,6 +51,7 @@ const flyBucket = h => FLY.find(f => f.t(h));
 
 /* ───────── saved state ───────── */
 const KEY = 'away.v1';
+const APP_VERSION = 14;
 const DEF = {
   names:{c:'Corrie', l:'Layla'}, eid:true, keyVisa:false, theme:'auto', me:'',
   favs:{}, notes:{}, leave:{allowance:30, picks:{}},
@@ -1209,6 +1210,7 @@ function openSettings(push = true) {
     <div class="chips">${chip(S.theme === 'auto', 'theme', 'auto', 'Match phone')}${chip(S.theme === 'light', 'theme', 'light', 'Light')}${chip(S.theme === 'dark', 'theme', 'dark', 'Dark')}</div>
     <div class="label">About the data</div>
     <div class="card small">Visa rules for ${C.length} countries, checked ${VISA_CHECKED}. Flight times are typical from DXB. Fares are typical return economy per person in AED, and real prices move a lot. "Direct" means Emirates, flydubai or the national carrier flew it nonstop in 2026. Weather windows are the usual best months. Everything is saved on this phone only.</div>
+    <p class="small" style="text-align:center">Away version ${APP_VERSION}</p>
     <button class="btn block" data-act="reset" style="margin-top:8px">Reset filters</button>
   </div>`;
   if (push) sh.scrollTop = 0; sh.classList.add('open');
